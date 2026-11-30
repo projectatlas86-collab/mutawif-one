@@ -1,0 +1,21 @@
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.log
+*.local
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Secrets and keys: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*.jks
+supabase/.temp/

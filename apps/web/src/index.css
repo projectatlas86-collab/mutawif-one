@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+
+/*
+ * Mutawif One design tokens (approved D14, 30 Nov 2026).
+ * Gold is decorative only: never use it for text or as a text background.
+ */
+@theme {
+  --color-emerald: #0f6b4f;
+  --color-emerald-deep: #0b3d2e;
+  --color-ivory: #faf6ec;
+  --color-gold: #c9a961;
+  --color-soft-white: #ffffff;
+  --color-muted: #4a5a54;
+  --color-danger: #b3261e;
+  --color-line: #e4dccb;
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+  --radius-card: 1.25rem;
+  --radius-button: 999px;
+}
+
+:root {
+  /* Base text 17px; the in-app font size control (Sprint 2) changes --font-scale. */
+  --font-scale: 1;
+  font-size: calc(106.25% * var(--font-scale));
+  color: var(--color-emerald-deep);
+  background: var(--color-ivory);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+/* Clear, thick focus ring for keyboard users. */
+:focus-visible {
+  outline: 3px solid var(--color-emerald);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

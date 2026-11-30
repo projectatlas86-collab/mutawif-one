@@ -1,0 +1,17 @@
+{
+  "name": "mutawif-one",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Mutawif One — Your Complete Umrah Companion (PWA)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @mutawif/web",
+    "build": "npm run build -w @mutawif/web",
+    "preview": "npm run preview -w @mutawif/web",
+    "test": "npm run test -w @mutawif/web",
+    "lint": "npm run lint -w @mutawif/web"
+  }
+}
