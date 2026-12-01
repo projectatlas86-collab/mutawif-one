@@ -175,3 +175,25 @@ describe('journey', () => {
     await waitFor(() => expect(screen.queryByText('Ubat gastrik')).not.toBeInTheDocument())
   })
 })
+
+describe('guide', () => {
+  beforeEach(() => updatePrefs({ onboarded: true }))
+
+  it('lists the 9 guide topics, all marked as coming soon until reviewed', async () => {
+    renderAt('/guide')
+    expect(screen.getByRole('link', { name: /Tawaf/ })).toBeInTheDocument()
+    expect(screen.getAllByText('Akan datang')).toHaveLength(9)
+  })
+
+  it('a topic without reviewed content says so honestly', async () => {
+    renderAt('/guide/ihram')
+    expect(screen.getByRole('heading', { name: 'Ihram' })).toBeInTheDocument()
+    expect(screen.getByText(/sedang disediakan dan akan disemak/)).toBeInTheDocument()
+    expect(screen.getByText('Belum disemak.')).toBeInTheDocument()
+  })
+
+  it('Doa screen explains content is awaiting review', async () => {
+    renderAt('/guide/doa')
+    expect(screen.getByText(/selepas disemak oleh penyemak agama bertauliah/)).toBeInTheDocument()
+  })
+})

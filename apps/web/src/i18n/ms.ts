@@ -235,6 +235,26 @@ export const ms = {
     persistedNo: 'Pelayar belum menjamin simpanan kekal. Pasang aplikasi ke skrin utama untuk perlindungan lebih baik.',
     pending: '{{count}} perubahan menunggu sandaran awan (akan tersedia bila akaun dilancarkan).',
   },
+  content: {
+    doaTitle: 'Doa & Zikir',
+    guideIntroPending:
+      'Kandungan panduan sedang disediakan dan akan disemak oleh penyemak agama bertauliah sebelum diterbitkan.',
+    comingSoon: 'Kandungan untuk topik ini sedang disediakan dan akan disemak oleh penyemak agama bertauliah.',
+    doaComingSoon:
+      'Doa dan zikir akan ditambah selepas disemak oleh penyemak agama bertauliah. Setiap doa akan disertakan teks Arab, sebutan, terjemahan dan sumber rujukan.',
+    unofficial: 'Kandungan ini belum diluluskan secara rasmi. Sila rujuk ustaz atau mutawif anda.',
+    sources: 'Sumber rujukan',
+    noSources: 'Belum ada sumber dicatat.',
+    review: 'Semakan',
+    reviewer: 'Disemak oleh',
+    reviewDate: 'Tarikh semakan',
+    approvalDate: 'Tarikh kelulusan',
+    notReviewed: 'Belum disemak.',
+    transliteration: 'Sebutan',
+    meaning: 'Maksud',
+    version: 'Versi kandungan {{version}}',
+    status: { pending: 'Akan datang', draft: 'Draf', reviewed: 'Telah disemak', approved: 'Diluluskan' },
+  },
 }
 
 export type Translation = typeof ms

@@ -237,4 +237,24 @@ export const en: Translation = {
     persistedNo: 'The browser has not guaranteed permanent storage. Install the app to your home screen for better protection.',
     pending: '{{count}} changes waiting for cloud backup (available once accounts launch).',
   },
+  content: {
+    doaTitle: 'Doa & Zikir',
+    guideIntroPending:
+      'Guide content is being prepared and will be checked by a qualified religious reviewer before publication.',
+    comingSoon: 'Content for this topic is being prepared and will be checked by a qualified religious reviewer.',
+    doaComingSoon:
+      'Doa and zikir will be added after review by a qualified religious reviewer. Each will include Arabic text, transliteration, translation and source references.',
+    unofficial: 'This content has not been officially approved. Please consult your ustaz or mutawif.',
+    sources: 'Sources',
+    noSources: 'No sources recorded yet.',
+    review: 'Review',
+    reviewer: 'Reviewed by',
+    reviewDate: 'Review date',
+    approvalDate: 'Approval date',
+    notReviewed: 'Not reviewed yet.',
+    transliteration: 'Transliteration',
+    meaning: 'Meaning',
+    version: 'Content version {{version}}',
+    status: { pending: 'Coming soon', draft: 'Draft', reviewed: 'Reviewed', approved: 'Approved' },
+  },
 }

@@ -8,6 +8,9 @@ import { OnboardingScreen } from '../features/onboarding/OnboardingScreen'
 import { HomeScreen } from '../features/home/HomeScreen'
 import { ProfileScreen } from '../features/profile/ProfileScreen'
 import { usePrefs } from '../shared/storage/prefs'
+import { GuideScreen } from '../features/guide/GuideScreen'
+import { TopicScreen } from '../features/guide/TopicScreen'
+import { DoaScreen } from '../features/guide/DoaScreen'
 import { JourneyScreen } from '../features/journey/JourneyScreen'
 import { ChecklistScreen } from '../features/journey/ChecklistScreen'
 import { JourneyDetailsEdit, RecordEdit } from '../features/journey/EditScreens'
@@ -33,7 +36,9 @@ export default function App() {
         <Route path="journey/flights/:id" element={<RecordEdit kind="flights" />} />
         <Route path="journey/hotels/:id" element={<RecordEdit kind="hotels" />} />
         <Route path="journey/itinerary/:id" element={<RecordEdit kind="itinerary" />} />
-        <Route path="guide" element={<PlaceholderScreen titleKey="screens.guide" sprint="Sprint 4" />} />
+        <Route path="guide" element={<GuideScreen />} />
+        <Route path="guide/doa" element={<DoaScreen />} />
+        <Route path="guide/:topicId" element={<TopicScreen />} />
         <Route path="explore" element={<PlaceholderScreen titleKey="screens.explore" sprint="Sprint 5–7" />} />
         <Route path="profile" element={<ProfileScreen />} />
         <Route path="emergency" element={<EmergencyScreen />} />

@@ -91,7 +91,7 @@ export function HomeScreen() {
         <ul className="mt-3 grid grid-cols-2 gap-3">
           <QuickLink to="/guide" label={t('home.quick.guide')} />
           <QuickLink to="/journey/checklist" label={t('home.quick.prepare')} />
-          <QuickLink to="/guide" label={t('home.quick.doa')} />
+          <QuickLink to="/guide/doa" label={t('home.quick.doa')} />
           <QuickLink to="/emergency" label={t('home.quick.emergency')} danger />
         </ul>
       </section>
