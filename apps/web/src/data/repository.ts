@@ -1,4 +1,4 @@
-import { db, LOCAL_JOURNEY_ID, newId, type ChecklistItem, type Journey, type RecordMeta } from './db'
+import { db, LOCAL_JOURNEY_ID, newId, type ChecklistItem, type Journey, type PastJourney, type RecordMeta } from './db'
 import { DEFAULT_CHECKLIST } from './defaultChecklist'
 import { reportStorageError } from './storageStatus'
 
@@ -90,6 +90,48 @@ export async function updateJourney(change: Partial<Omit<Journey, keyof RecordMe
 export async function toggleChecklistItem(item: ChecklistItem): Promise<void> {
   const { updatedAt: _u, version: _v, deleted: _d, syncStatus: _s, ...fields } = item
   await saveRecord<ChecklistItem>('checklist', { ...fields, done: !item.done })
+}
+
+const JOURNEY_FIELDS = ['travelType', 'party', 'departureDate', 'returnDate', 'agencyName', 'packageName', 'agencyPhone', 'notes'] as const
+
+/**
+ * Starts a new trip: first keeps the current one as a read-only record (if it has anything in it),
+ * then clears trip details, flights, hotels and itinerary and unticks the checklist.
+ * Contacts, saved places, SOS log and settings are not touched. Returns the saved record, if any.
+ */
+export async function startNewJourney(): Promise<PastJourney | null> {
+  const journey = await ensureLocalJourney()
+  const alive = <T extends RecordMeta>(rows: T[]) => rows.filter((r) => !r.deleted)
+  const byJourney = (table: 'flights' | 'hotels' | 'itinerary' | 'checklist') =>
+    db.table(table).where('journeyId').equals(LOCAL_JOURNEY_ID).toArray()
+  const [flights, hotels, itinerary, checklist] = await Promise.all([
+    byJourney('flights').then(alive),
+    byJourney('hotels').then(alive),
+    byJourney('itinerary').then(alive),
+    byJourney('checklist').then((r) => alive(r as ChecklistItem[])),
+  ])
+  const done = checklist.filter((c) => c.done)
+  const hasData = JOURNEY_FIELDS.some((f) => journey[f]) || flights.length + hotels.length + itinerary.length + done.length > 0
+  let past: PastJourney | null = null
+  if (hasData) {
+    past = {
+      id: newId(),
+      archivedAt: now(),
+      journey,
+      flights,
+      hotels,
+      itinerary,
+      checklistDone: done.length,
+      checklistTotal: checklist.length,
+    }
+    await db.pastJourneys.put(past) // saved before anything is cleared, so nothing is lost
+  }
+  await updateJourney(Object.fromEntries(JOURNEY_FIELDS.map((f) => [f, undefined])))
+  for (const f of flights) await removeRecord('flights', f.id)
+  for (const h of hotels) await removeRecord('hotels', h.id)
+  for (const i of itinerary) await removeRecord('itinerary', i.id)
+  for (const c of done) await toggleChecklistItem(c)
+  return past
 }
 
 export async function pendingChangeCount(): Promise<number> {

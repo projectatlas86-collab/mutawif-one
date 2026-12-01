@@ -6,7 +6,7 @@ import { useAppConfig } from '../../content/remote'
 import { toInternational, whatsappLink } from '../emergency/phone'
 
 const CATEGORIES = ['bug', 'feature', 'incorrect', 'general'] as const
-const APP_VERSION = '0.10.0'
+const APP_VERSION = '0.10.1'
 
 /** In-app feedback + WhatsApp support (Master Instruction 12.5). Only what the user types is sent. */
 export function FeedbackScreen() {

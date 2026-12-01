@@ -84,6 +84,12 @@ export function ProfileScreen() {
         >
           {t('profile.journey.edit')}
         </Link>
+        <Link
+          to="/profile/journeys"
+          className="mt-3 ml-0 inline-flex min-h-12 items-center rounded-button border-2 border-emerald px-5 font-semibold text-emerald sm:ml-3"
+        >
+          {t('pastJourneys.link')}
+        </Link>
       </section>
 
       <section className="rounded-card border border-line bg-soft-white p-5">

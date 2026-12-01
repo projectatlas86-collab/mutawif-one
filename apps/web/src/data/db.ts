@@ -119,6 +119,18 @@ export type SyncConflict = {
   detectedAt: string
 }
 
+/** A finished trip kept as a read-only record when the user starts a new journey (this phone only). */
+export type PastJourney = {
+  id: string
+  archivedAt: string
+  journey: Journey
+  flights: Flight[]
+  hotels: Hotel[]
+  itinerary: ItineraryItem[]
+  checklistDone: number
+  checklistTotal: number
+}
+
 /** Changes waiting for cloud backup (sent once accounts exist in Sprint 6). */
 export type OutboxEntry = {
   seq?: number
@@ -148,6 +160,7 @@ export class MutawifDB extends Dexie {
   sosEvents!: EntityTable<SosEvent, 'id'>
   places!: EntityTable<SavedPlace, 'id'>
   conflicts!: EntityTable<SyncConflict, 'seq'>
+  pastJourneys!: EntityTable<PastJourney, 'id'>
 
   constructor(name = 'mutawif-one') {
     super(name)
@@ -169,6 +182,8 @@ export class MutawifDB extends Dexie {
     this.version(3).stores({ places: 'id' })
     // v4: sync conflicts waiting for the user's choice.
     this.version(4).stores({ conflicts: '++seq, [table+recordId]' })
+    // v5: past journeys kept when the user starts a new one.
+    this.version(5).stores({ pastJourneys: 'id, archivedAt' })
   }
 }
 

@@ -586,6 +586,30 @@ export const ms = {
     whatsapp: 'Hubungi sokongan melalui WhatsApp',
     waText: 'Assalamualaikum, saya perlukan bantuan dengan Mutawif One.',
   },
+  pastJourneys: {
+    link: 'Mula perjalanan baru',
+    title: 'Perjalanan baru',
+    newTitle: 'Umrah seterusnya?',
+    newIntro:
+      'Mula perjalanan baru dengan senarai persediaan yang kosong. Perjalanan sekarang akan disimpan sebagai rekod di bawah.',
+    start: 'Mula perjalanan baru',
+    confirmQ: 'Mula perjalanan baru sekarang?',
+    confirmKeep: 'Perjalanan sekarang disimpan sebagai rekod (boleh dilihat di bawah).',
+    confirmClear: 'Butiran perjalanan, penerbangan, hotel dan jadual dikosongkan; senarai persediaan ditanda semula dari awal.',
+    confirmSafe: 'Kenalan kecemasan, tempat disimpan dan tetapan tidak diubah.',
+    familyWarning: 'Perjalanan ini disegerakkan ke akaun anda. Ahli keluarga yang berkongsi perjalanan ini juga akan nampak ia dikosongkan.',
+    yes: 'Ya, mula baru',
+    started: 'Perjalanan baru dimulakan. Rekod lama disimpan di bawah.',
+    fillNew: 'Isi butiran perjalanan baru',
+    listTitle: 'Perjalanan lepas',
+    empty: 'Belum ada perjalanan lepas.',
+    noDates: 'Perjalanan tanpa tarikh',
+    savedOn: 'Disimpan pada {{date}}',
+    checklist: 'Senarai persediaan',
+    checklistCount: '{{done}} daripada {{total}} selesai',
+    itineraryCount_one: '{{count}} item jadual',
+    itineraryCount_other: '{{count}} item jadual',
+  },
 }
 
 export type Translation = typeof ms

@@ -55,3 +55,8 @@ export function usePendingChanges() {
 function byDateTime(a: { date?: string; time?: string }, b: { date?: string; time?: string }) {
   return `${a.date ?? '9999'}${a.time ?? ''}`.localeCompare(`${b.date ?? '9999'}${b.time ?? ''}`)
 }
+
+/** Past trips kept when the user started a new journey, newest first. */
+export function usePastJourneys() {
+  return useLiveQuery(() => db.pastJourneys.orderBy('archivedAt').reverse().toArray(), [])
+}

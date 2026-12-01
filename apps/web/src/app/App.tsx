@@ -22,6 +22,7 @@ import { ConflictsScreen } from '../features/account/ConflictsScreen'
 import { FamilyScreen } from '../features/family/FamilyScreen'
 import { JoinScreen } from '../features/family/JoinScreen'
 import { FeedbackScreen } from '../features/profile/FeedbackScreen'
+import { JourneysScreen } from '../features/profile/JourneysScreen'
 import { JourneyScreen } from '../features/journey/JourneyScreen'
 import { ChecklistScreen } from '../features/journey/ChecklistScreen'
 import { JourneyDetailsEdit, RecordEdit } from '../features/journey/EditScreens'
@@ -63,6 +64,7 @@ export default function App() {
         <Route path="journey/family" element={<FamilyScreen />} />
         <Route path="join" element={<JoinScreen />} />
         <Route path="profile/feedback" element={<FeedbackScreen />} />
+        <Route path="profile/journeys" element={<JourneysScreen />} />
         <Route path="*" element={<PlaceholderScreen titleKey="screens.notFound" />} />
       </Route>
     </Routes>
