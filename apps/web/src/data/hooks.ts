@@ -34,6 +34,13 @@ export function useChecklist() {
   }, [])
 }
 
+export function useContacts() {
+  return useLiveQuery(async () => {
+    const all = await db.contacts.toArray()
+    return all.filter((c) => !c.deleted).sort((a, b) => a.name.localeCompare(b.name))
+  }, [])
+}
+
 export function usePendingChanges() {
   return useLiveQuery(() => db.outbox.count(), [])
 }

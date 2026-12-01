@@ -2,7 +2,9 @@
 
 Master Instruction 5.4, 5.5, 12.3: **Draft → Qualified Reviewer → Owner Approval → Publish.**
 
-The app currently ships **no religious text**. Guide topics show "Akan datang / Coming soon" until reviewed content is added.
+**Content version 2 (1 Dec 2026):** 10 guide topics and 2 doa (Talbiah, Niat ihram umrah) written in Claude's own words from the reference the Owner supplied: *Lembaga Tabung Haji — Kursus Haji, Minggu 10: Ibadat Umrah, Niat Bersyarat dan Tawaf Wada'* (PDF, 60 pages; not stored in this repo). Every item is **Draft** and shows a "not officially approved" notice until a qualified reviewer checks it and the Owner approves. "Common mistakes" is not covered by the source and stays "Coming soon".
+
+Before public release: confirm permission to base app content on Tabung Haji course material, and have the reviewer check every item (especially the prohibitions/dam summary and the Arabic text).
 
 ## Format
 Content lives in `apps/web/src/content/bundled.ts` (format: `apps/web/src/content/types.ts`).

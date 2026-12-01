@@ -15,6 +15,7 @@ export type Prefs = {
   departureDate?: string // YYYY-MM-DD, optional
   party?: TravelParty
   fontScale: FontScale
+  displayName?: string // optional, used only in SOS messages the user sends
 }
 
 const KEY = 'mutawif.prefs'
@@ -41,6 +42,7 @@ function sanitize(p: Prefs): Prefs {
   if (p.travelType && ['agency', 'diy', 'unsure'].includes(p.travelType)) out.travelType = p.travelType
   if (p.party && ['alone', 'couple', 'family', 'group'].includes(p.party)) out.party = p.party
   if (p.departureDate && /^\d{4}-\d{2}-\d{2}$/.test(p.departureDate)) out.departureDate = p.departureDate
+  if (typeof p.displayName === 'string' && p.displayName.trim()) out.displayName = p.displayName.trim().slice(0, 60)
   return out
 }
 

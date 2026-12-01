@@ -72,6 +72,31 @@ export type ChecklistItem = RecordMeta & {
   order: number
 }
 
+/**
+ * Personal emergency contact (Master Instruction 10.8, 10.9). Never gets Family Journey access.
+ * "confirmed" means the user checked the number themselves; it is not an OTP verification.
+ */
+export type EmergencyContact = RecordMeta & {
+  name: string
+  phone: string // as typed by the user
+  relation?: string
+  confirmed: boolean
+  confirmedAt?: string
+}
+
+/** Local record of an SOS the user prepared, with what was actually done (never assumed). */
+export type SosEvent = {
+  id: string
+  createdAt: string
+  category: SosCategory
+  includeLocation: boolean
+  message?: string
+  actions: { channel: 'whatsapp' | 'call' | 'share'; target?: string; at: string; userConfirmedSent?: boolean }[]
+  cancelled?: boolean
+}
+
+export type SosCategory = 'lost' | 'medical' | 'assistance' | 'documents' | 'other'
+
 /** Changes waiting for cloud backup (sent once accounts exist in Sprint 6). */
 export type OutboxEntry = {
   seq?: number
@@ -97,6 +122,8 @@ export class MutawifDB extends Dexie {
   checklist!: EntityTable<ChecklistItem, 'id'>
   outbox!: EntityTable<OutboxEntry, 'seq'>
   contentPacks!: EntityTable<ContentPackRecord, 'packId'>
+  contacts!: EntityTable<EmergencyContact, 'id'>
+  sosEvents!: EntityTable<SosEvent, 'id'>
 
   constructor(name = 'mutawif-one') {
     super(name)
@@ -108,6 +135,11 @@ export class MutawifDB extends Dexie {
       checklist: 'id, journeyId, category, [journeyId+category]',
       outbox: '++seq, table, recordId',
       contentPacks: 'packId',
+    })
+    // v2: emergency contacts and local SOS log (existing data is kept as is).
+    this.version(2).stores({
+      contacts: 'id',
+      sosEvents: 'id, createdAt',
     })
   }
 }

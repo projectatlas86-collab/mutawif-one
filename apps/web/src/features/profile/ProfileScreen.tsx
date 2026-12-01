@@ -84,6 +84,12 @@ export function ProfileScreen() {
       <section className="rounded-card border border-line bg-soft-white p-5">
         <h2 className="text-lg font-semibold">{t('profileData.title')}</h2>
         <p className="mt-2">{t('profile.storageNote')}</p>
+        <Link
+          to="/profile/backup"
+          className="mt-3 inline-flex min-h-12 items-center rounded-button border-2 border-emerald px-5 font-semibold text-emerald"
+        >
+          {t('backup.link')}
+        </Link>
         {persisted !== undefined && (
           <p className="mt-2 text-sm text-muted">{persisted ? t('profileData.persistedYes') : t('profileData.persistedNo')}</p>
         )}

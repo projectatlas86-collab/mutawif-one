@@ -19,7 +19,8 @@ const fixtureDoa: DoaItem = {
   status: 'draft',
 }
 
-const newer = (over: Partial<ContentPack> = {}): ContentPack => ({ ...BUNDLED_PACK, version: 2, ...over })
+const NEXT = BUNDLED_PACK.version + 1
+const newer = (over: Partial<ContentPack> = {}): ContentPack => ({ ...BUNDLED_PACK, version: NEXT, ...over })
 
 describe('content validation', () => {
   it('bundled pack is valid', () => {
@@ -34,6 +35,7 @@ describe('content validation', () => {
 
   it('"approved" content must have reviewer, approver, dates and a source', () => {
     const approvedNoRecord = newer({ doa: [{ ...fixtureDoa, status: 'approved' }] })
+    expect(validatePack(newer({ doa: [{ ...fixtureDoa, status: 'approved', sources: [] }] })).join()).toMatch(/without a source/)
     expect(validatePack(approvedNoRecord).join()).toMatch(/approved without full review record/)
     const complete = newer({
       doa: [
@@ -50,15 +52,15 @@ describe('content validation', () => {
 
 describe('content updates keep old content until a valid replacement is saved', () => {
   it('installs a newer valid pack', async () => {
-    expect(await installPackUpdate(newer())).toEqual({ ok: true, version: 2 })
-    expect((await getActivePack()).version).toBe(2)
+    expect(await installPackUpdate(newer())).toEqual({ ok: true, version: NEXT })
+    expect((await getActivePack()).version).toBe(NEXT)
   })
 
   it('rejects an invalid update and keeps the current content', async () => {
     await installPackUpdate(newer())
-    const res = await installPackUpdate({ ...newer(), version: 3, guide: 'broken' })
+    const res = await installPackUpdate({ ...newer(), version: NEXT + 1, guide: 'broken' })
     expect(res).toMatchObject({ ok: false, reason: 'invalid' })
-    expect((await getActivePack()).version).toBe(2)
+    expect((await getActivePack()).version).toBe(NEXT)
   })
 
   it('rejects an older or same version', async () => {
@@ -69,6 +71,23 @@ describe('content updates keep old content until a valid replacement is saved', 
   it('ignores a corrupted stored pack and falls back to bundled content', async () => {
     await db.contentPacks.put({ packId: 'umrah-guide', version: 9, installedAt: 'x', data: { junk: true } })
     expect((await getActivePack()).version).toBe(BUNDLED_PACK.version)
+  })
+})
+
+describe('bundled guide content', () => {
+  it('every written topic and doa records its source and is a draft until reviewed', () => {
+    for (const g of BUNDLED_PACK.guide) {
+      if (g.body.ms.length) {
+        expect(g.status).toBe('draft')
+        expect(g.sources.length).toBeGreaterThan(0)
+        expect(g.body.en.length).toBeGreaterThan(0)
+      } else expect(g.status).toBe('pending')
+    }
+    for (const d of BUNDLED_PACK.doa) {
+      expect(d.status).toBe('draft')
+      expect(d.sources.length).toBeGreaterThan(0)
+    }
+    expect(BUNDLED_PACK.guide.filter((g) => g.status === 'approved')).toHaveLength(0)
   })
 })
 

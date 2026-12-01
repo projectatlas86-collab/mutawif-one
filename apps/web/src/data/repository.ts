@@ -2,7 +2,7 @@ import { db, LOCAL_JOURNEY_ID, newId, type ChecklistItem, type Journey, type Rec
 import { DEFAULT_CHECKLIST } from './defaultChecklist'
 import { reportStorageError } from './storageStatus'
 
-type TableName = 'journeys' | 'flights' | 'hotels' | 'itinerary' | 'checklist'
+type TableName = 'journeys' | 'flights' | 'hotels' | 'itinerary' | 'checklist' | 'contacts'
 type Editable<T extends RecordMeta> = Omit<T, keyof RecordMeta> & Partial<Pick<RecordMeta, 'id'>>
 
 function now() {

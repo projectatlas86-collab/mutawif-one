@@ -179,21 +179,30 @@ describe('journey', () => {
 describe('guide', () => {
   beforeEach(() => updatePrefs({ onboarded: true }))
 
-  it('lists the 9 guide topics, all marked as coming soon until reviewed', async () => {
+  it('lists the guide topics; written ones are marked Draf, missing ones Akan datang', async () => {
     renderAt('/guide')
-    expect(screen.getByRole('link', { name: /Tawaf/ })).toBeInTheDocument()
-    expect(screen.getAllByText('Akan datang')).toHaveLength(9)
+    expect(screen.getByRole('link', { name: /^6\s*Tawaf\s*Draf$/ })).toHaveAttribute('href', '/guide/tawaf')
+    expect(screen.getAllByText('Draf')).toHaveLength(10)
+    expect(screen.getAllByText('Akan datang')).toHaveLength(1)
   })
 
-  it('a topic without reviewed content says so honestly', async () => {
-    renderAt('/guide/ihram')
-    expect(screen.getByRole('heading', { name: 'Ihram' })).toBeInTheDocument()
+  it('a draft topic shows its text, source and a not-official warning', async () => {
+    renderAt('/guide/tawaf')
+    expect(screen.getByRole('heading', { name: 'Tawaf' })).toBeInTheDocument()
+    expect(screen.getByText(/mengelilingi Kaabah tujuh pusingan/)).toBeInTheDocument()
+    expect(screen.getByRole('note')).toHaveTextContent(/belum diluluskan secara rasmi/)
+    expect(screen.getByText(/Tabung Haji/)).toBeInTheDocument()
+  })
+
+  it('a topic without content says so honestly', async () => {
+    renderAt('/guide/mistakes')
     expect(screen.getByText(/sedang disediakan dan akan disemak/)).toBeInTheDocument()
-    expect(screen.getByText('Belum disemak.')).toBeInTheDocument()
   })
 
-  it('Doa screen explains content is awaiting review', async () => {
+  it('Doa screen shows Talbiah in Arabic with its meaning', async () => {
     renderAt('/guide/doa')
-    expect(screen.getByText(/selepas disemak oleh penyemak agama bertauliah/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Talbiah' })).toBeInTheDocument()
+    expect(screen.getByText(/لَبَّيْكَ اللّٰهُمَّ/)).toHaveAttribute('dir', 'rtl')
+    expect(screen.getByText(/Hamba-Mu datang menyahut panggilan-Mu ya Allah/)).toBeInTheDocument()
   })
 })

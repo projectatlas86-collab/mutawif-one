@@ -11,6 +11,8 @@ import { usePrefs } from '../shared/storage/prefs'
 import { GuideScreen } from '../features/guide/GuideScreen'
 import { TopicScreen } from '../features/guide/TopicScreen'
 import { DoaScreen } from '../features/guide/DoaScreen'
+import { ContactEdit } from '../features/emergency/ContactEdit'
+import { BackupScreen } from '../features/profile/BackupScreen'
 import { JourneyScreen } from '../features/journey/JourneyScreen'
 import { ChecklistScreen } from '../features/journey/ChecklistScreen'
 import { JourneyDetailsEdit, RecordEdit } from '../features/journey/EditScreens'
@@ -42,6 +44,8 @@ export default function App() {
         <Route path="explore" element={<PlaceholderScreen titleKey="screens.explore" sprint="Sprint 5–7" />} />
         <Route path="profile" element={<ProfileScreen />} />
         <Route path="emergency" element={<EmergencyScreen />} />
+        <Route path="emergency/contacts/:id" element={<ContactEdit />} />
+        <Route path="profile/backup" element={<BackupScreen />} />
         <Route path="*" element={<PlaceholderScreen titleKey="screens.notFound" />} />
       </Route>
     </Routes>
