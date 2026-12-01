@@ -52,7 +52,7 @@ export function FamilySosButton({ category, message, location }: { category: Sos
           {t(`sos.family.${status}`)}
         </p>
       )}
-      {status === 'sent' && pushed !== undefined && (
+      {status === 'sent' && typeof pushed === 'number' && (
         <p className="mt-1 text-sm">{pushed ? t('push.sentTo', { count: pushed }) : t('push.noneSent')}</p>
       )}
       {(status === 'failed' || status === 'offline') && (
