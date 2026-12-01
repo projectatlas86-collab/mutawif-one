@@ -151,7 +151,7 @@ function FamilyManager({ journeyId, myId }: { journeyId: string; myId: string })
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="min-h-14 rounded-card border-2 border-line px-4 text-lg"
+              className="min-h-14 rounded-card border border-line px-4 text-lg"
             />
             <p className="text-sm text-muted">{t('family.inviteEmailHint')}</p>
             <button className="min-h-14 rounded-button bg-emerald px-6 font-semibold text-soft-white">{t('family.createLink')}</button>

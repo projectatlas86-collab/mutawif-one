@@ -20,7 +20,7 @@ export function ResetPasswordScreen() {
     setMsg(r.ok ? { ok: true, text: t('account.passwordChanged') } : { ok: false, text: t(`account.err.${r.code}`, { defaultValue: t('account.err.unknown') }) })
   }
 
-  const field = 'mt-1 min-h-14 w-full rounded-card border-2 border-line bg-soft-white px-4 text-lg'
+  const field = 'mt-1 min-h-14 w-full rounded-card border border-line bg-soft-white px-4 text-lg'
   if (session === undefined) return null
   if (!session)
     return (

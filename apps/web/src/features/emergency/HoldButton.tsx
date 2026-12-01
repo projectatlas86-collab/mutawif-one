@@ -64,7 +64,8 @@ export function HoldButton({ label, holdMs = 2000, onActivate, hint }: Props) {
         onKeyUp={(e) => {
           if (e.key === ' ' || e.key === 'Enter') stop()
         }}
-        className="relative flex h-44 w-44 touch-none select-none items-center justify-center rounded-full bg-danger text-2xl font-bold text-soft-white shadow-lg"
+        className="relative flex h-48 w-48 touch-none select-none items-center justify-center rounded-full font-display text-[2.8rem] font-semibold tracking-[0.12em] text-soft-white shadow-[0_0_0_12px_rgb(158_43_37/0.08),0_0_0_26px_rgb(158_43_37/0.05),0_24px_40px_-18px_rgb(122_31_26/0.8)]"
+        style={{ background: 'radial-gradient(circle at 35% 30%, #c0463e, #9e2b25 60%, #7a1f1a)' }}
       >
         <svg aria-hidden="true" viewBox="0 0 160 160" className="absolute inset-0 h-full w-full -rotate-90">
           <circle cx="80" cy="80" r={r} fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="8" />

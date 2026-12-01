@@ -1,27 +1,38 @@
 @import 'tailwindcss';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/cormorant-garamond/latin-600.css';
 
 /*
- * Mutawif One design tokens (approved D14, 30 Nov 2026).
- * Gold is decorative only: never use it for text or as a text background.
+ * Mutawif One — "Minimalist Exclusive" look (Owner choice 1 Dec 2026: pale gold + green, background pattern A).
+ * Gold is decorative only (lines, frames, accents): never used for important text.
+ * Fonts: Cormorant Garamond (headings) and Inter (text), both OFL, bundled so they work offline.
  */
 @theme {
-  --color-emerald: #0f6b4f;
+  --color-emerald: #0f5a43;
   --color-emerald-deep: #0b3d2e;
-  --color-ivory: #faf6ec;
+  --color-ivory: #fbf8f1;
+  --color-champagne: #f3ead6;
+  --color-gold-50: #faf4e4;
+  --color-gold-200: #e8d6a8;
   --color-gold: #c9a961;
+  --color-gold-600: #7d6128;
   --color-soft-white: #ffffff;
-  --color-muted: #4a5a54;
-  --color-danger: #b3261e;
-  --color-line: #e4dccb;
+  --color-muted: #55625c;
+  --color-danger: #9e2b25;
+  --color-line: #ece2cb;
 
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   --font-arabic: 'Noto Naskh Arabic', 'Amiri', 'Traditional Arabic', serif;
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
-  --radius-card: 1.25rem;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --radius-card: 1.375rem;
   --radius-button: 999px;
 }
 
 :root {
-  /* Base text 17px; the in-app font size control (Sprint 2) changes --font-scale. */
+  /* Base text 17px; the in-app font size control changes --font-scale. */
   --font-scale: 1;
   font-size: calc(106.25% * var(--font-scale));
   color: var(--color-emerald-deep);
@@ -34,6 +45,41 @@
 body {
   margin: 0;
   min-height: 100dvh;
+}
+
+/* Pattern A: a few fine, flowing gold lines and a faint arch, fixed behind the content. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='760' viewBox='0 0 360 760' fill='none'%3E%3Cpath d='M-20 150 C 90 90, 200 210, 380 120' stroke='%23c9a961' stroke-opacity='.75' stroke-width='1'/%3E%3Cpath d='M-20 172 C 100 112, 210 232, 380 142' stroke='%23c9a961' stroke-opacity='.45' stroke-width='.8'/%3E%3Cpath d='M-30 610 C 80 560, 220 690, 390 590' stroke='%23c9a961' stroke-opacity='.7' stroke-width='1'/%3E%3Cpath d='M-30 632 C 90 582, 230 712, 390 612' stroke='%23c9a961' stroke-opacity='.4' stroke-width='.8'/%3E%3Cpath d='M250 760 V 470 a 70 70 0 0 1 140 0 V 760' stroke='%23c9a961' stroke-opacity='.5' stroke-width='.9'/%3E%3Cpath d='M268 760 V 476 a 52 52 0 0 1 104 0 V 760' stroke='%23c9a961' stroke-opacity='.32' stroke-width='.7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: max(100%, 420px) auto;
+}
+
+/* Page titles use the elegant serif; body text stays in the clear sans-serif. */
+h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 2.1rem;
+  line-height: 1.08;
+  letter-spacing: 0.005em;
+}
+
+/* Cards: white with a soft gold edge and a gentle shadow. */
+.rounded-card.bg-soft-white {
+  box-shadow: 0 12px 26px -20px rgb(90 70 20 / 0.45);
+}
+
+/* A thin gold divider (use <hr class="gold-hair" />). */
+.gold-hair {
+  border: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
+  opacity: 0.7;
 }
 
 /* Clear, thick focus ring for keyboard users. */
@@ -49,10 +95,13 @@ body {
   }
 }
 
-/* Printing (journey summary): plain white page, no app colours behind text. */
+/* Printing (journey summary): plain white page, no app colours or pattern. */
 @media print {
   :root,
   body {
     background: #ffffff;
+  }
+  body::before {
+    display: none;
   }
 }

@@ -65,7 +65,7 @@ function ContactForm({ existing }: { existing: EmergencyContact | null }) {
           value={name}
           maxLength={60}
           onChange={(e) => setName(e.target.value)}
-          className="mt-1 min-h-14 w-full rounded-card border-2 border-line bg-soft-white px-4 text-lg"
+          className="mt-1 min-h-14 w-full rounded-card border border-line bg-soft-white px-4 text-lg"
         />
       </div>
       <div>
@@ -84,7 +84,7 @@ function ContactForm({ existing }: { existing: EmergencyContact | null }) {
             }
           }}
           aria-describedby="c-phone-hint"
-          className="mt-1 min-h-14 w-full rounded-card border-2 border-line bg-soft-white px-4 text-lg"
+          className="mt-1 min-h-14 w-full rounded-card border border-line bg-soft-white px-4 text-lg"
         />
         <p id="c-phone-hint" className="mt-1 text-sm text-muted">
           {phone.trim() ? (intl ? t('contacts.willDial', { number: intl }) : t('contacts.badNumber')) : t('contacts.phoneHint')}
@@ -99,10 +99,10 @@ function ContactForm({ existing }: { existing: EmergencyContact | null }) {
           value={relation}
           maxLength={40}
           onChange={(e) => setRelation(e.target.value)}
-          className="mt-1 min-h-14 w-full rounded-card border-2 border-line bg-soft-white px-4 text-lg"
+          className="mt-1 min-h-14 w-full rounded-card border border-line bg-soft-white px-4 text-lg"
         />
       </div>
-      <label className="flex min-h-14 items-start gap-3 rounded-card border-2 border-line bg-soft-white p-4">
+      <label className="flex min-h-14 items-start gap-3 rounded-card border border-line bg-soft-white p-4">
         <input
           type="checkbox"
           checked={confirmed}

@@ -65,7 +65,7 @@ function PlaceForm({ existing }: { existing: SavedPlace | null }) {
     }
   }
 
-  const field = 'mt-1 min-h-14 w-full rounded-card border-2 border-line bg-soft-white px-4 text-lg'
+  const field = 'mt-1 min-h-14 w-full rounded-card border border-line bg-soft-white px-4 text-lg'
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold">{existing ? t('explore.edit') : t('explore.add')}</h1>
@@ -102,7 +102,7 @@ function PlaceForm({ existing }: { existing: SavedPlace | null }) {
         />
       </div>
 
-      <div className="rounded-card border-2 border-line bg-soft-white p-4">
+      <div className="rounded-card border border-line bg-soft-white p-4">
         <p className="font-semibold">{t('explore.locationTitle')}</p>
         <p className="mt-1 text-sm text-muted">{t('explore.locationNote')}</p>
         {point ? (

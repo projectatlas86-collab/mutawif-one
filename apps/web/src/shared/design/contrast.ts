@@ -16,11 +16,13 @@ function luminance(hex: string): number {
 }
 
 export const palette = {
-  emerald: '#0F6B4F',
+  emerald: '#0F5A43',
   emeraldDeep: '#0B3D2E',
-  ivory: '#FAF6EC',
+  ivory: '#FBF8F1',
+  champagne: '#F3EAD6',
   gold: '#C9A961',
+  gold600: '#7D6128',
   softWhite: '#FFFFFF',
-  muted: '#4A5A54',
-  danger: '#B3261E',
+  muted: '#55625C',
+  danger: '#9E2B25',
 } as const

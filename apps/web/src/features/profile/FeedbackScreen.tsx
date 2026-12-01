@@ -32,7 +32,7 @@ export function FeedbackScreen() {
     setContact('')
   }
 
-  const field = 'mt-1 w-full rounded-card border-2 border-line bg-soft-white px-4 text-lg'
+  const field = 'mt-1 w-full rounded-card border border-line bg-soft-white px-4 text-lg'
   return (
     <div className="flex flex-col gap-5">
       <Link to="/profile" className="min-h-12 self-start py-3 font-semibold text-emerald">

@@ -78,6 +78,8 @@ export const ms = {
       edit: 'Ubah butiran',
       daysLeft_one: '{{count}} hari lagi',
       daysLeft_other: '{{count}} hari lagi',
+      daysUnit_one: 'hari lagi',
+      daysUnit_other: 'hari lagi',
       today: 'Berlepas hari ini',
       past: 'Tarikh berlepas telah berlalu',
       departure: 'Berlepas',
@@ -237,6 +239,7 @@ export const ms = {
   },
   content: {
     doaTitle: 'Doa & Zikir',
+    guideKicker: 'Ibadah Umrah · langkah demi langkah',
     doaList: 'Senarai doa (ikut urutan perjalanan)',
     guideIntroPending:
       'Kandungan panduan sedang disediakan dan akan disemak oleh penyemak agama bertauliah sebelum diterbitkan.',

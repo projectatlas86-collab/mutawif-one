@@ -13,6 +13,10 @@ const pairs: [string, string, string][] = [
   ['muted text on white', palette.muted, palette.softWhite],
   ['white text on danger', palette.softWhite, palette.danger],
   ['danger text on white', palette.danger, palette.softWhite],
+  ['dark gold text on ivory', palette.gold600, palette.ivory],
+  ['dark gold text on white', palette.gold600, palette.softWhite],
+  ['deep emerald text on champagne', palette.emeraldDeep, palette.champagne],
+  ['muted text on champagne', palette.muted, palette.champagne],
 ]
 
 describe('colour contrast (WCAG AA)', () => {

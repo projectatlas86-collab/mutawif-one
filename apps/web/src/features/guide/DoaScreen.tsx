@@ -49,24 +49,26 @@ export function DoaCard({ doa, showWarning = true }: { doa: DoaItem; showWarning
   const { t, i18n } = useTranslation()
   const lang = i18n.language === 'en' ? 'en' : 'ms'
   return (
-    <article id={`doa-${doa.id}`} aria-labelledby={`doa-t-${doa.id}`} className="scroll-mt-24 flex flex-col gap-3 rounded-card border border-line bg-soft-white p-5">
+    <article id={`doa-${doa.id}`} aria-labelledby={`doa-t-${doa.id}`} className="relative scroll-mt-24 flex flex-col gap-3 rounded-[1.6rem] border border-line bg-soft-white p-6 shadow-[0_12px_26px_-20px_rgb(90_70_20/0.45)]">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-2 rounded-[1.25rem] border border-gold-200" />
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h2 id={`doa-t-${doa.id}`} className="text-lg font-semibold">
+        <h2 id={`doa-t-${doa.id}`} className="font-display text-[1.6rem] leading-tight font-semibold">
           {doa.title[lang]}
         </h2>
         <StatusBadge status={doa.status} />
       </div>
       {showWarning && <UnofficialWarning status={doa.status} />}
       {doa.context && <p className="text-muted">{doa.context[lang]}</p>}
-      <p lang="ar" dir="rtl" className="font-arabic text-right text-[1.75rem] leading-[2.2]">
+      <p lang="ar" dir="rtl" className="font-arabic py-1 text-center text-[1.75rem] leading-[2.2]">
         {doa.arabic}
       </p>
       {doa.transliteration && (
-        <p className="italic">
+        <p className="text-center text-gold-600 italic">
           <span className="sr-only">{t('content.transliteration')}: </span>
           {doa.transliteration}
         </p>
       )}
+      <hr className="gold-hair mx-6" />
       <p>
         <span className="font-semibold">{t('content.meaning')}: </span>
         {doa.translation[lang]}

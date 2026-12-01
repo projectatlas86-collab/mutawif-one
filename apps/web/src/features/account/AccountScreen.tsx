@@ -129,7 +129,7 @@ function SignedOut() {
     else if (mode === 'up' && r.needsEmailConfirm) setMsg({ ok: true, text: t('account.confirmEmail') })
   }
 
-  const field = 'mt-1 min-h-14 w-full rounded-card border-2 border-line bg-soft-white px-4 text-lg'
+  const field = 'mt-1 min-h-14 w-full rounded-card border border-line bg-soft-white px-4 text-lg'
   return (
     <>
       <p>{t('account.why')}</p>

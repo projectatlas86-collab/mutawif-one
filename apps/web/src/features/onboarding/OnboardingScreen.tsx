@@ -71,7 +71,7 @@ function OnboardingForm({ saved }: { saved: Journey | null }) {
               type="date"
               value={departureDate}
               onChange={(e) => setDepartureDate(e.target.value)}
-              className="mt-2 min-h-14 w-full rounded-card border-2 border-line bg-soft-white px-4 text-lg"
+              className="mt-2 min-h-14 w-full rounded-card border border-line bg-soft-white px-4 text-lg"
             />
             {departureDate && (
               <button

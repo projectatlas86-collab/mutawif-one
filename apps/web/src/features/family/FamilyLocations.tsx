@@ -120,7 +120,7 @@ export function FamilyLocations({ sb, journeyId, myId, members }: { sb: Supabase
             max={1440}
             value={custom}
             onChange={(e) => setCustom(e.target.value)}
-            className="min-h-12 rounded-card border-2 border-line px-4"
+            className="min-h-12 rounded-card border border-line px-4"
           />
           <p className="text-sm">{t('share.consent')}</p>
           <button

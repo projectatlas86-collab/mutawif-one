@@ -6,6 +6,7 @@ import { StorageBanner } from '../shared/components/StorageBanner'
 import { FamilyAlertBanner } from '../features/family/FamilyAlertBanner'
 import { UpdatePrompt } from '../shared/components/UpdatePrompt'
 import { NavIcon, type NavIconName } from '../shared/components/NavIcon'
+import { ArchLogo } from '../shared/components/ArchLogo'
 
 const tabs: { to: string; key: NavIconName }[] = [
   { to: '/', key: 'home' },
@@ -20,19 +21,18 @@ export function AppLayout() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col">
-      <header className="sticky top-0 z-10 flex items-center gap-3 print:hidden border-b border-line bg-ivory/95 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 backdrop-blur">
-        <img src="/icon.svg" alt="" className="hidden h-10 w-10 rounded-xl min-[420px]:block" />
+      <header className="sticky top-0 z-10 flex items-center gap-3 bg-ivory/85 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 backdrop-blur print:hidden">
+        <ArchLogo size={28} className="shrink-0" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[min(1.125rem,19px)] font-bold leading-tight">{t('appName')}</p>
-          <p className="hidden truncate text-[min(0.875rem,15px)] text-muted sm:block">{t('tagline')}</p>
+          <p className="truncate font-display text-[min(1.45rem,24px)] leading-tight font-semibold">{t('appName')}</p>
         </div>
         <LanguageToggle />
         <NavLink
           to="/emergency"
-          className="flex min-h-12 shrink-0 items-center gap-1 rounded-button bg-danger px-4 text-[min(1rem,17px)] font-semibold text-soft-white"
+          aria-label={`${t('emergency')} (SOS)`}
+          className="flex min-h-11 shrink-0 items-center rounded-button bg-danger px-4 text-[min(0.95rem,16px)] font-semibold tracking-wide text-soft-white shadow-[0_8px_18px_-10px_rgb(122_31_26/0.8)]"
         >
-          <span aria-hidden="true">!</span>
-          {t('emergency')}
+          SOS
         </NavLink>
       </header>
 
@@ -42,36 +42,31 @@ export function AppLayout() {
       <StorageBanner />
       <FamilyAlertBanner />
 
-      <main id="main" className="flex-1 px-4 py-6">
+      <main id="main" className="flex-1 px-5 pt-4 pb-28">
         <Outlet />
       </main>
 
       <UpdatePrompt />
 
-      <nav
-        aria-label={t('nav.label')}
-        className="sticky bottom-0 border-t border-line bg-soft-white print:hidden pb-[env(safe-area-inset-bottom)]"
-      >
-        <ul className="grid grid-cols-5">
+      {/* Floating bottom menu */}
+      <nav aria-label={t('nav.label')} className="fixed inset-x-0 bottom-0 z-10 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] print:hidden">
+        <ul className="mx-auto grid max-w-3xl grid-cols-5 rounded-[1.6rem] border border-line bg-soft-white/95 shadow-[0_16px_30px_-16px_rgb(60_45_10/0.45)] backdrop-blur">
           {tabs.map((tab) => (
             <li key={tab.key}>
               <NavLink
                 to={tab.to}
                 end={tab.to === '/'}
                 className={({ isActive }) =>
-                  `flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-[min(0.875rem,14px)] leading-tight font-medium ${
-                    isActive ? 'text-emerald' : 'text-muted'
+                  `flex min-h-16 flex-col items-center justify-center gap-0.5 px-0.5 text-[min(0.8rem,13px)] leading-tight ${
+                    isActive ? 'font-semibold text-emerald' : 'font-medium text-muted'
                   }`
                 }
               >
                 {({ isActive }) => (
                   <>
-                    <span
-                      className={`flex h-[min(2rem,32px)] w-[min(3.5rem,56px)] items-center justify-center rounded-button ${isActive ? 'bg-emerald/10' : ''}`}
-                    >
-                      <NavIcon name={tab.key} />
-                    </span>
+                    <NavIcon name={tab.key} />
                     <span className="w-full truncate text-center">{t(`nav.${tab.key}`)}</span>
+                    <span aria-hidden="true" className={`h-1 w-1 rounded-full ${isActive ? 'bg-gold' : 'bg-transparent'}`} />
                   </>
                 )}
               </NavLink>

@@ -80,6 +80,8 @@ export const en: Translation = {
       edit: 'Edit details',
       daysLeft_one: '{{count}} day to go',
       daysLeft_other: '{{count}} days to go',
+      daysUnit_one: 'day to go',
+      daysUnit_other: 'days to go',
       today: 'Departing today',
       past: 'Departure date has passed',
       departure: 'Departure',
@@ -239,6 +241,7 @@ export const en: Translation = {
   },
   content: {
     doaTitle: 'Doa & Zikir',
+    guideKicker: 'Umrah worship · step by step',
     doaList: 'Dua list (in journey order)',
     guideIntroPending:
       'Guide content is being prepared and will be checked by a qualified religious reviewer before publication.',

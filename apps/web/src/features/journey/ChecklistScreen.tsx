@@ -132,7 +132,7 @@ function AddItem({ category, nextOrder }: { category: ChecklistCategory; nextOrd
         onChange={(e) => setText(e.target.value)}
         placeholder={t('checklist.addPlaceholder')}
         maxLength={200}
-        className="min-h-14 min-w-0 flex-1 rounded-card border-2 border-line bg-soft-white px-4 text-lg"
+        className="min-h-14 min-w-0 flex-1 rounded-card border border-line bg-soft-white px-4 text-lg"
       />
       <button type="submit" className="min-h-14 shrink-0 rounded-button bg-emerald px-5 font-semibold text-soft-white">
         {t('checklist.add')}

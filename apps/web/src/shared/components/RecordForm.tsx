@@ -61,7 +61,7 @@ export function RecordForm({ titleKey, fields, initial, onSave, onCancel, onDele
           name: f.name,
           value: values[f.name] ?? '',
           onChange: (e: { target: { value: string } }) => setValues({ ...values, [f.name]: e.target.value }),
-          className: 'mt-1 w-full rounded-card border-2 border-line bg-soft-white px-4 text-lg',
+          className: 'mt-1 w-full rounded-card border border-line bg-soft-white px-4 text-lg',
         }
         return (
           <div key={f.name}>

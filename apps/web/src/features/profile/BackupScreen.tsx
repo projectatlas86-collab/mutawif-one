@@ -132,7 +132,7 @@ function ImportCard() {
           setFile(e.target.files?.[0])
           setPreview(undefined)
         }}
-        className="min-h-14 rounded-card border-2 border-line p-3"
+        className="min-h-14 rounded-card border border-line p-3"
       />
       <PasswordField id="bk-in-pw" label={t('backup.password')} value={pw} onChange={setPw} autoComplete="current-password" />
       <Message msg={msg} />
@@ -178,7 +178,7 @@ function PasswordField(p: { id: string; label: string; value: string; onChange: 
         value={p.value}
         autoComplete={p.autoComplete}
         onChange={(e) => p.onChange(e.target.value)}
-        className="mt-1 min-h-14 w-full rounded-card border-2 border-line px-4 text-lg"
+        className="mt-1 min-h-14 w-full rounded-card border border-line px-4 text-lg"
       />
     </div>
   )
