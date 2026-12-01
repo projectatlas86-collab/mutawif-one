@@ -1,14 +1,23 @@
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { daysUntil, usePrefs } from '../../shared/storage/prefs'
+import { daysUntil } from '../../shared/storage/prefs'
+import { useChecklist, useJourney } from '../../data/hooks'
+import { formatDate } from '../../shared/format'
+import type { Journey } from '../../data/db'
 import { InstallHint } from './InstallHint'
 
 /** Home works with no travel details at all; details only add the journey card content. */
 export function HomeScreen() {
   const { t, i18n } = useTranslation()
-  const prefs = usePrefs()
+  const journey = useJourney()
+  const checklist = useChecklist()
+  const prefs: Partial<Journey> = journey ?? {}
   const hasDetails = Boolean(prefs.travelType || prefs.departureDate || prefs.party)
   const days = prefs.departureDate ? daysUntil(prefs.departureDate) : undefined
+  const done = checklist?.filter((c) => c.done).length ?? 0
+  const total = checklist?.length ?? 0
+  const pct = total ? Math.round((done / total) * 100) : 0
+  if (journey === undefined) return null
 
   return (
     <div className="flex flex-col gap-5">
@@ -32,10 +41,7 @@ export function HomeScreen() {
             {prefs.departureDate && (
               <p className="mt-1">
                 {t('home.journey.departure')}:{' '}
-                {new Date(prefs.departureDate + 'T00:00:00').toLocaleDateString(
-                  i18n.language === 'en' ? 'en-MY' : 'ms-MY',
-                  { day: 'numeric', month: 'long', year: 'numeric' },
-                )}
+                {formatDate(prefs.departureDate, i18n.language)}
               </p>
             )}
             <p className="mt-1">
@@ -46,7 +52,7 @@ export function HomeScreen() {
                 .filter(Boolean)
                 .join(' · ')}
             </p>
-            <Link to="/onboarding" className="mt-3 inline-flex min-h-12 items-center font-semibold underline">
+            <Link to="/journey" className="mt-3 inline-flex min-h-12 items-center font-semibold underline">
               {t('home.journey.edit')}
             </Link>
           </div>
@@ -63,13 +69,28 @@ export function HomeScreen() {
         )}
       </section>
 
+      <Link
+        to="/journey/checklist"
+        aria-label={`${t('checklist.readiness')}: ${t('checklist.progress', { done, total })}`}
+        className="block rounded-card border-2 border-line bg-soft-white p-5"
+      >
+        <span className="flex items-center justify-between">
+          <span className="text-lg font-semibold">{t('checklist.readiness')}</span>
+          <span className="text-lg font-bold text-emerald">{pct}%</span>
+        </span>
+        <span className="mt-1 block text-muted">{t('checklist.progress', { done, total })}</span>
+        <span aria-hidden="true" className="mt-3 block h-3 overflow-hidden rounded-button bg-line">
+          <span className="block h-full bg-emerald" style={{ width: `${pct}%` }} />
+        </span>
+      </Link>
+
       <section aria-labelledby="quick-title">
         <h2 id="quick-title" className="text-lg font-semibold">
           {t('home.quick.title')}
         </h2>
         <ul className="mt-3 grid grid-cols-2 gap-3">
           <QuickLink to="/guide" label={t('home.quick.guide')} />
-          <QuickLink to="/journey" label={t('home.quick.prepare')} />
+          <QuickLink to="/journey/checklist" label={t('home.quick.prepare')} />
           <QuickLink to="/guide" label={t('home.quick.doa')} />
           <QuickLink to="/emergency" label={t('home.quick.emergency')} danger />
         </ul>

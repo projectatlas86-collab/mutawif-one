@@ -1,27 +1,40 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { getPrefs, updatePrefs, type TravelParty, type TravelType } from '../../shared/storage/prefs'
+import { updatePrefs } from '../../shared/storage/prefs'
+import { useJourney } from '../../data/hooks'
+import { updateJourney } from '../../data/repository'
+import type { Journey, TravelParty, TravelType } from '../../data/db'
 
 const TRAVEL_TYPES: TravelType[] = ['agency', 'diy', 'unsure']
 const PARTIES: TravelParty[] = ['alone', 'couple', 'family', 'group']
 const STEPS = 3
 
-/** Optional 3-step setup. Every step can be skipped; answers can be changed later in Profile. */
+/** Optional 3-step setup. Every step can be skipped; answers can be changed later. */
 export function OnboardingScreen() {
+  const journey = useJourney()
+  if (journey === undefined) return null // loading from on-device storage (instant in practice)
+  return <OnboardingForm saved={journey} />
+}
+
+function OnboardingForm({ saved }: { saved: Journey | null }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const saved = getPrefs()
   const [step, setStep] = useState(0)
-  const [travelType, setTravelType] = useState<TravelType | undefined>(saved.travelType)
-  const [departureDate, setDepartureDate] = useState(saved.departureDate ?? '')
-  const [party, setParty] = useState<TravelParty | undefined>(saved.party)
+  const [travelType, setTravelType] = useState<TravelType | undefined>(saved?.travelType)
+  const [departureDate, setDepartureDate] = useState(saved?.departureDate ?? '')
+  const [party, setParty] = useState<TravelParty | undefined>(saved?.party)
 
-  const finish = () => {
-    updatePrefs({ onboarded: true, travelType, departureDate: departureDate || undefined, party })
+  const finish = async () => {
+    try {
+      await updateJourney({ travelType, departureDate: departureDate || undefined, party })
+    } catch {
+      // Storage problem is shown by the app-wide storage banner; still let the user continue.
+    }
+    updatePrefs({ onboarded: true })
     navigate('/', { replace: true })
   }
-  const next = () => (step < STEPS - 1 ? setStep(step + 1) : finish())
+  const next = () => (step < STEPS - 1 ? setStep(step + 1) : void finish())
   const back = () => (step > 0 ? setStep(step - 1) : navigate(-1))
 
   return (
@@ -91,7 +104,7 @@ export function OnboardingScreen() {
         >
           {step < STEPS - 1 ? t('onboarding.next') : t('onboarding.finish')}
         </button>
-        <button type="button" onClick={finish} className="min-h-12 font-semibold text-emerald underline">
+        <button type="button" onClick={() => void finish()} className="min-h-12 font-semibold text-emerald underline">
           {t('onboarding.skipAll')}
         </button>
       </div>

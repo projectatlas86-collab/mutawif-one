@@ -1,7 +1,10 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { setLanguage, type Language } from '../../i18n'
 import { updatePrefs, usePrefs, type FontScale } from '../../shared/storage/prefs'
+import { usePendingChanges } from '../../data/hooks'
+import { requestPersistentStorage } from '../../data/storageStatus'
 
 const SCALES: { value: FontScale; key: string }[] = [
   { value: 1, key: 'normal' },
@@ -12,6 +15,11 @@ const SCALES: { value: FontScale; key: string }[] = [
 export function ProfileScreen() {
   const { t, i18n } = useTranslation()
   const prefs = usePrefs()
+  const pending = usePendingChanges()
+  const [persisted, setPersisted] = useState<boolean>()
+  useEffect(() => {
+    void requestPersistentStorage().then(setPersisted)
+  }, [])
 
   return (
     <div className="flex flex-col gap-5">
@@ -73,7 +81,14 @@ export function ProfileScreen() {
         </Link>
       </section>
 
-      <p className="text-sm text-muted">{t('profile.storageNote')}</p>
+      <section className="rounded-card border border-line bg-soft-white p-5">
+        <h2 className="text-lg font-semibold">{t('profileData.title')}</h2>
+        <p className="mt-2">{t('profile.storageNote')}</p>
+        {persisted !== undefined && (
+          <p className="mt-2 text-sm text-muted">{persisted ? t('profileData.persistedYes') : t('profileData.persistedNo')}</p>
+        )}
+        {!!pending && <p className="mt-2 text-sm text-muted">{t('profileData.pending', { count: pending })}</p>}
+      </section>
     </div>
   )
 }

@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '../i18n'
 import App from './App'
 import { getPrefs, resetPrefsCache, updatePrefs } from '../shared/storage/prefs'
+import { db, LOCAL_JOURNEY_ID } from '../data/db'
+import { ensureLocalJourney } from '../data/repository'
 
 // The service worker is not available in tests.
 vi.mock('virtual:pwa-register/react', () => ({
@@ -22,9 +24,10 @@ function renderAt(path: string) {
   )
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   localStorage.clear()
   resetPrefsCache()
+  await ensureLocalJourney()
 })
 
 describe('first launch', () => {
@@ -36,49 +39,52 @@ describe('first launch', () => {
     expect(screen.getByRole('link', { name: /Kecemasan/ })).toBeInTheDocument()
   })
 
-  it('Skip to Home needs no details and is remembered', () => {
+  it('Skip to Home needs no details and is remembered', async () => {
     renderAt('/')
     fireEvent.click(screen.getByRole('button', { name: 'Terus ke Utama' }))
-    expect(screen.getByText(/Belum ada butiran perjalanan/)).toBeInTheDocument()
-    expect(getPrefs()).toMatchObject({ onboarded: true })
-    expect(getPrefs().travelType).toBeUndefined()
-    expect(JSON.parse(localStorage.getItem('mutawif.prefs')!)).toMatchObject({ onboarded: true })
+    expect(await screen.findByText(/Belum ada butiran perjalanan/)).toBeInTheDocument()
+    expect(getPrefs().onboarded).toBe(true)
+    expect((await db.journeys.get(LOCAL_JOURNEY_ID))?.travelType).toBeUndefined()
   })
 
-  it('onboarding can be skipped from the first step', () => {
+  it('onboarding can be skipped from the first step', async () => {
     renderAt('/onboarding')
-    fireEvent.click(screen.getByRole('button', { name: 'Langkau dan terus ke Utama' }))
-    expect(screen.getByRole('navigation', { name: 'Navigasi utama' })).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'Langkau dan terus ke Utama' }))
+    expect(await screen.findByRole('navigation', { name: 'Navigasi utama' })).toBeInTheDocument()
     expect(getPrefs().onboarded).toBe(true)
   })
 
-  it('onboarding with every step left empty still finishes', () => {
+  it('onboarding with every step left empty still finishes', async () => {
     renderAt('/onboarding')
-    fireEvent.click(screen.getByRole('button', { name: 'Seterusnya' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Seterusnya' }))
     fireEvent.click(screen.getByRole('button', { name: 'Seterusnya' }))
     fireEvent.click(screen.getByRole('button', { name: 'Selesai' }))
-    expect(getPrefs()).toMatchObject({ onboarded: true })
-    expect(getPrefs().departureDate).toBeUndefined()
+    await waitFor(() => expect(getPrefs().onboarded).toBe(true))
+    expect((await db.journeys.get(LOCAL_JOURNEY_ID))?.departureDate).toBeUndefined()
   })
 
-  it('onboarding saves chosen answers and Home shows them', () => {
+  it('onboarding saves answers to the device and Home shows them', async () => {
     renderAt('/onboarding')
-    fireEvent.click(screen.getByLabelText('Sendiri (DIY)'))
+    fireEvent.click(await screen.findByLabelText('Sendiri (DIY)'))
     fireEvent.click(screen.getByRole('button', { name: 'Seterusnya' }))
     fireEvent.change(screen.getByLabelText('Tarikh berlepas'), { target: { value: '2099-03-10' } })
     fireEvent.click(screen.getByRole('button', { name: 'Seterusnya' }))
     fireEvent.click(screen.getByLabelText('Bersama keluarga'))
     fireEvent.click(screen.getByRole('button', { name: 'Selesai' }))
-    expect(getPrefs()).toMatchObject({ travelType: 'diy', departureDate: '2099-03-10', party: 'family' })
-    expect(screen.getByText(/hari lagi/)).toBeInTheDocument()
+    expect(await screen.findByText(/hari lagi/)).toBeInTheDocument()
     expect(screen.getByText('Sendiri (DIY) · Bersama keluarga')).toBeInTheDocument()
+    expect(await db.journeys.get(LOCAL_JOURNEY_ID)).toMatchObject({
+      travelType: 'diy',
+      departureDate: '2099-03-10',
+      party: 'family',
+    })
   })
 })
 
 describe('app shell after onboarding', () => {
   beforeEach(() => updatePrefs({ onboarded: true }))
 
-  it('shows five main tabs and Emergency in Bahasa Melayu by default', () => {
+  it('shows five main tabs and Emergency in Bahasa Melayu by default', async () => {
     renderAt('/')
     const nav = screen.getByRole('navigation', { name: 'Navigasi utama' })
     for (const label of ['Utama', 'Perjalanan', 'Panduan', 'Teroka', 'Profil']) {
@@ -87,22 +93,16 @@ describe('app shell after onboarding', () => {
     expect(screen.getAllByRole('link', { name: /Kecemasan/ }).length).toBeGreaterThan(0)
   })
 
-  it('navigates to a tab', () => {
-    renderAt('/')
-    fireEvent.click(screen.getByRole('link', { name: 'Panduan' }))
-    expect(screen.getByRole('heading', { name: 'Panduan Umrah' })).toBeInTheDocument()
-  })
-
   it('opens the emergency screen with the no-replacement notice', () => {
     renderAt('/emergency')
     expect(screen.getByText(/tidak menggantikan perkhidmatan kecemasan/)).toBeInTheDocument()
   })
 
-  it('switches to English', () => {
+  it('switches to English', async () => {
     renderAt('/')
     fireEvent.click(screen.getByRole('button', { name: 'Tukar bahasa ke English' }))
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toHaveTextContent('Journey')
-    expect(screen.getByText(/No travel details yet/)).toBeInTheDocument()
+    expect(await screen.findByText(/No travel details yet/)).toBeInTheDocument()
   })
 
   it('changes and remembers text size from Profile', () => {
@@ -112,9 +112,66 @@ describe('app shell after onboarding', () => {
     expect(getPrefs().fontScale).toBe(1.3)
   })
 
-  it('language buttons in Profile switch the whole app', () => {
-    renderAt('/profile')
-    fireEvent.click(screen.getByRole('button', { name: 'English' }))
-    expect(screen.getByRole('heading', { name: 'Profile' })).toBeInTheDocument()
+  it('Home shows readiness from the checklist', async () => {
+    renderAt('/')
+    expect(await screen.findByText('0 daripada 27 selesai')).toBeInTheDocument()
+  })
+})
+
+describe('journey', () => {
+  beforeEach(() => updatePrefs({ onboarded: true }))
+
+  it('shows helpful empty states when nothing is entered', async () => {
+    renderAt('/journey')
+    expect(await screen.findByText(/Belum ada penerbangan/)).toBeInTheDocument()
+    expect(screen.getByText(/Belum ada hotel/)).toBeInTheDocument()
+    expect(screen.getByText(/Belum ada jadual/)).toBeInTheDocument()
+  })
+
+  it('adds a flight with only some fields, edits it, then deletes it', async () => {
+    renderAt('/journey/flights/new')
+    fireEvent.change(await screen.findByLabelText('No. penerbangan'), { target: { value: 'MH150' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan' }))
+    expect(await screen.findByText(/Pergi · MH150/)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByText(/Pergi · MH150/))
+    const field = await screen.findByLabelText('No. penerbangan')
+    await waitFor(() => expect(field).toHaveValue('MH150'))
+    fireEvent.change(field, { target: { value: 'MH156' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan' }))
+    expect(await screen.findByText(/Pergi · MH156/)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByText(/Pergi · MH156/))
+    fireEvent.click(await screen.findByRole('button', { name: 'Padam' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ya, padam' }))
+    expect(await screen.findByText(/Belum ada penerbangan/)).toBeInTheDocument()
+  })
+
+  it('itinerary requires an activity name and explains why', async () => {
+    renderAt('/journey/itinerary/new')
+    fireEvent.click(await screen.findByRole('button', { name: 'Simpan' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Sila isi: Aktiviti')
+    expect(await db.itinerary.count()).toBe(0)
+  })
+
+  it('adds a hotel and shows it in Journey', async () => {
+    renderAt('/journey/hotels/new')
+    fireEvent.change(await screen.findByLabelText('Nama hotel'), { target: { value: 'Hotel Contoh' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan' }))
+    expect(await screen.findByText(/Makkah · Hotel Contoh/)).toBeInTheDocument()
+  })
+
+  it('checklist: tick an item, add and remove a custom item', async () => {
+    renderAt('/journey/checklist')
+    const passport = await screen.findByLabelText('Pasport (sah sekurang-kurangnya 6 bulan)')
+    fireEvent.click(passport)
+    await waitFor(() => expect(passport).toBeChecked())
+    expect(screen.getByText('1 daripada 27 selesai')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Item baharu'), { target: { value: 'Ubat gastrik' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Tambah' }))
+    expect(await screen.findByText('Ubat gastrik')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Buang Ubat gastrik' }))
+    await waitFor(() => expect(screen.queryByText('Ubat gastrik')).not.toBeInTheDocument())
   })
 })

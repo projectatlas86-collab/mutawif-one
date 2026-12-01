@@ -1,0 +1,122 @@
+import Dexie, { type EntityTable } from 'dexie'
+
+/**
+ * On-device database (IndexedDB via Dexie). Everything is saved here first, so it works offline.
+ * Every record carries sync metadata so cloud backup (Sprint 6) can be added without data changes.
+ */
+export type SyncStatus = 'pending' | 'synced' | 'failed'
+
+export type RecordMeta = {
+  id: string
+  updatedAt: string // ISO time of last local change
+  version: number // increases on every change; used for conflict detection later
+  deleted: boolean // soft delete: kept until sync confirms
+  syncStatus: SyncStatus
+}
+
+export type TravelType = 'agency' | 'diy' | 'unsure'
+export type TravelParty = 'alone' | 'couple' | 'family' | 'group'
+
+export type Journey = RecordMeta & {
+  travelType?: TravelType
+  party?: TravelParty
+  departureDate?: string // YYYY-MM-DD
+  returnDate?: string
+  agencyName?: string
+  packageName?: string
+  agencyPhone?: string
+  notes?: string
+}
+
+export type Flight = RecordMeta & {
+  journeyId: string
+  direction: 'outbound' | 'return' | 'other'
+  airline?: string
+  flightNo?: string
+  date?: string
+  time?: string
+  from?: string
+  to?: string
+  notes?: string
+}
+
+export type Hotel = RecordMeta & {
+  journeyId: string
+  city: 'makkah' | 'madinah' | 'other'
+  name?: string
+  address?: string
+  checkIn?: string
+  checkOut?: string
+  phone?: string
+  notes?: string
+}
+
+export type ItineraryItem = RecordMeta & {
+  journeyId: string
+  date?: string
+  time?: string
+  title: string
+  location?: string
+  notes?: string
+}
+
+export type ChecklistCategory = 'documents' | 'packing' | 'ihram' | 'health'
+
+export type ChecklistItem = RecordMeta & {
+  journeyId: string
+  category: ChecklistCategory
+  /** Built-in items use a translation key; custom items use text. */
+  textKey?: string
+  text?: string
+  done: boolean
+  order: number
+}
+
+/** Changes waiting for cloud backup (sent once accounts exist in Sprint 6). */
+export type OutboxEntry = {
+  seq?: number
+  table: string
+  recordId: string
+  createdAt: string
+  attempts: number
+  lastError?: string
+}
+
+export type ContentPackRecord = {
+  packId: string
+  version: number
+  installedAt: string
+  data: unknown
+}
+
+export class MutawifDB extends Dexie {
+  journeys!: EntityTable<Journey, 'id'>
+  flights!: EntityTable<Flight, 'id'>
+  hotels!: EntityTable<Hotel, 'id'>
+  itinerary!: EntityTable<ItineraryItem, 'id'>
+  checklist!: EntityTable<ChecklistItem, 'id'>
+  outbox!: EntityTable<OutboxEntry, 'seq'>
+  contentPacks!: EntityTable<ContentPackRecord, 'packId'>
+
+  constructor(name = 'mutawif-one') {
+    super(name)
+    this.version(1).stores({
+      journeys: 'id',
+      flights: 'id, journeyId',
+      hotels: 'id, journeyId',
+      itinerary: 'id, journeyId, date',
+      checklist: 'id, journeyId, category, [journeyId+category]',
+      outbox: '++seq, table, recordId',
+      contentPacks: 'packId',
+    })
+  }
+}
+
+export const db = new MutawifDB()
+
+/** The single on-device journey (Family Journeys with cloud sync arrive in Sprint 6). */
+export const LOCAL_JOURNEY_ID = 'local'
+
+export function newId(): string {
+  return crypto.randomUUID()
+}
