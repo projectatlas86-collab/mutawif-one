@@ -76,16 +76,24 @@ export function ChecklistScreen() {
 function Row({ item }: { item: ChecklistItem }) {
   const { t } = useTranslation()
   const label = item.textKey ? t(`checklist.items.${item.textKey}`) : (item.text ?? '')
+  // Show the tick at once; the phone saves in the background (slow phones felt laggy otherwise).
+  // If saving fails, the box goes back to what is really saved.
+  const [pending, setPending] = useState<{ value: boolean; version: number } | null>(null)
+  const checked = pending && pending.version === item.version ? pending.value : item.done
+  const toggle = () => {
+    setPending({ value: !checked, version: item.version })
+    void toggleChecklistItem({ ...item, done: checked }).catch(() => setPending(null))
+  }
   return (
     <li className="flex items-center gap-2 rounded-card border border-line bg-soft-white">
       <label className="flex min-h-14 flex-1 cursor-pointer items-center gap-3 px-4 py-2">
         <input
           type="checkbox"
-          checked={item.done}
-          onChange={() => void toggleChecklistItem(item).catch(() => {})}
+          checked={checked}
+          onChange={toggle}
           className="h-7 w-7 shrink-0 accent-emerald"
         />
-        <span className={item.done ? 'text-muted line-through' : ''}>{label}</span>
+        <span className={checked ? 'text-muted line-through' : ''}>{label}</span>
       </label>
       {!item.textKey && (
         <button

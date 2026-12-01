@@ -166,7 +166,7 @@ describe('journey', () => {
     const passport = await screen.findByLabelText('Pasport (sah sekurang-kurangnya 6 bulan)')
     fireEvent.click(passport)
     await waitFor(() => expect(passport).toBeChecked())
-    expect(screen.getByText('1 daripada 27 selesai')).toBeInTheDocument()
+    expect(await screen.findByText('1 daripada 27 selesai')).toBeInTheDocument() // tick shows at once; the count follows when saved
 
     fireEvent.change(screen.getByLabelText('Item baharu'), { target: { value: 'Ubat gastrik' } })
     fireEvent.click(screen.getByRole('button', { name: 'Tambah' }))
