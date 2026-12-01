@@ -41,6 +41,13 @@ export function useContacts() {
   }, [])
 }
 
+export function usePlaces() {
+  return useLiveQuery(async () => {
+    const all = await db.places.toArray()
+    return all.filter((p) => !p.deleted).sort((a, b) => a.name.localeCompare(b.name))
+  }, [])
+}
+
 export function usePendingChanges() {
   return useLiveQuery(() => db.outbox.count(), [])
 }

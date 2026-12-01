@@ -8,7 +8,7 @@ import { db, type RecordMeta } from './db'
  * - A wrong password or a changed file is rejected (AES-GCM authentication + SHA-256 checksum).
  * - Import never deletes anything: a record is only replaced by a newer version of itself.
  */
-export const BACKUP_TABLES = ['journeys', 'flights', 'hotels', 'itinerary', 'checklist', 'contacts'] as const
+export const BACKUP_TABLES = ['journeys', 'flights', 'hotels', 'itinerary', 'checklist', 'contacts', 'places'] as const
 type BackupTable = (typeof BACKUP_TABLES)[number]
 
 export type BackupPayload = {
@@ -121,7 +121,10 @@ export async function decryptBackup(fileText: string, password: string): Promise
   if (payload.format !== 'mutawif-backup') throw new BackupError('not-a-backup')
   if (payload.schemaVersion !== 1) throw new BackupError('newer-version')
   if ((await sha256(JSON.stringify(payload.data))) !== payload.checksum) throw new BackupError('corrupted')
-  for (const t of BACKUP_TABLES) if (!Array.isArray(payload.data[t])) throw new BackupError('corrupted')
+  for (const t of BACKUP_TABLES) {
+    if (payload.data[t] === undefined) payload.data[t] = [] // backup made before this table existed
+    if (!Array.isArray(payload.data[t])) throw new BackupError('corrupted')
+  }
   return payload
 }
 

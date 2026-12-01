@@ -48,3 +48,11 @@ body {
     transition: none !important;
   }
 }
+
+/* Printing (journey summary): plain white page, no app colours behind text. */
+@media print {
+  :root,
+  body {
+    background: #ffffff;
+  }
+}

@@ -13,6 +13,9 @@ import { TopicScreen } from '../features/guide/TopicScreen'
 import { DoaScreen } from '../features/guide/DoaScreen'
 import { ContactEdit } from '../features/emergency/ContactEdit'
 import { BackupScreen } from '../features/profile/BackupScreen'
+import { SummaryScreen } from '../features/profile/SummaryScreen'
+import { ExploreScreen } from '../features/explore/ExploreScreen'
+import { PlaceEdit } from '../features/explore/PlaceEdit'
 import { JourneyScreen } from '../features/journey/JourneyScreen'
 import { ChecklistScreen } from '../features/journey/ChecklistScreen'
 import { JourneyDetailsEdit, RecordEdit } from '../features/journey/EditScreens'
@@ -41,11 +44,13 @@ export default function App() {
         <Route path="guide" element={<GuideScreen />} />
         <Route path="guide/doa" element={<DoaScreen />} />
         <Route path="guide/:topicId" element={<TopicScreen />} />
-        <Route path="explore" element={<PlaceholderScreen titleKey="screens.explore" sprint="Sprint 5–7" />} />
+        <Route path="explore" element={<ExploreScreen />} />
+        <Route path="explore/places/:id" element={<PlaceEdit />} />
         <Route path="profile" element={<ProfileScreen />} />
         <Route path="emergency" element={<EmergencyScreen />} />
         <Route path="emergency/contacts/:id" element={<ContactEdit />} />
         <Route path="profile/backup" element={<BackupScreen />} />
+        <Route path="profile/summary" element={<SummaryScreen />} />
         <Route path="*" element={<PlaceholderScreen titleKey="screens.notFound" />} />
       </Route>
     </Routes>

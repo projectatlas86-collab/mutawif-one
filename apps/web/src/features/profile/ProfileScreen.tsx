@@ -90,6 +90,12 @@ export function ProfileScreen() {
         >
           {t('backup.link')}
         </Link>
+        <Link
+          to="/profile/summary"
+          className="mt-3 ml-0 inline-flex min-h-12 items-center rounded-button border-2 border-emerald px-5 font-semibold text-emerald sm:ml-3"
+        >
+          {t('summary.link')}
+        </Link>
         {persisted !== undefined && (
           <p className="mt-2 text-sm text-muted">{persisted ? t('profileData.persistedYes') : t('profileData.persistedNo')}</p>
         )}

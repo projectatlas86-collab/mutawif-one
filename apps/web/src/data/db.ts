@@ -84,6 +84,16 @@ export type EmergencyContact = RecordMeta & {
   confirmedAt?: string
 }
 
+/** A place the user saved (hotel, meeting point, gate…). Location only if the user chose to save it. */
+export type SavedPlace = RecordMeta & {
+  name: string
+  kind: 'hotel' | 'meeting' | 'gate' | 'other'
+  note?: string
+  lat?: number
+  lng?: number
+  accuracy?: number
+}
+
 /** Local record of an SOS the user prepared, with what was actually done (never assumed). */
 export type SosEvent = {
   id: string
@@ -124,6 +134,7 @@ export class MutawifDB extends Dexie {
   contentPacks!: EntityTable<ContentPackRecord, 'packId'>
   contacts!: EntityTable<EmergencyContact, 'id'>
   sosEvents!: EntityTable<SosEvent, 'id'>
+  places!: EntityTable<SavedPlace, 'id'>
 
   constructor(name = 'mutawif-one') {
     super(name)
@@ -141,6 +152,8 @@ export class MutawifDB extends Dexie {
       contacts: 'id',
       sosEvents: 'id, createdAt',
     })
+    // v3: saved places.
+    this.version(3).stores({ places: 'id' })
   }
 }
 
