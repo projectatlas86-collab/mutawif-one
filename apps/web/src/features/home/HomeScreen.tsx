@@ -23,10 +23,10 @@ export function HomeScreen() {
   const today = todayLabel(i18n.language)
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <div>
         <p className="text-sm text-muted">{today}</p>
-        <h1>
+        <h1 className="!text-[1.8rem]">
           {t('home.greeting')}
           {displayName && (
             <>
@@ -36,11 +36,9 @@ export function HomeScreen() {
           )}
         </h1>
       </div>
-      <hr className="gold-hair" />
-
       <section
         aria-labelledby="journey-card"
-        className="relative overflow-hidden rounded-[1.6rem] p-5 text-soft-white"
+        className="relative overflow-hidden rounded-[1.6rem] px-5 py-4 text-soft-white"
         style={{ background: 'radial-gradient(120% 120% at 100% 0%, #1b7a5a 0%, #0f5a43 45%, #0b3d2e 100%)' }}
       >
         <svg aria-hidden="true" width="150" height="165" viewBox="0 0 120 132" fill="none" className="absolute -right-5 -bottom-8 opacity-25">
@@ -55,7 +53,7 @@ export function HomeScreen() {
             {days !== undefined &&
               (days > 0 ? (
                 <p className="font-display leading-none">
-                  <span className="text-[3.4rem] font-semibold">{days}</span>{' '}
+                  <span className="text-[2.9rem] font-semibold">{days}</span>{' '}
                   <span className="text-xl font-medium">{t('home.journey.daysUnit', { count: days })}</span>
                 </p>
               ) : (
@@ -71,7 +69,7 @@ export function HomeScreen() {
                 .filter(Boolean)
                 .join(' · ')}
             </p>
-            <Link to="/journey" className="mt-3 inline-flex min-h-12 items-center font-semibold text-gold-200 underline underline-offset-4">
+            <Link to="/journey" className="mt-1 inline-flex min-h-11 items-center font-semibold text-gold-200 underline underline-offset-4">
               {t('home.journey.edit')}
             </Link>
           </div>
@@ -91,7 +89,7 @@ export function HomeScreen() {
       <Link
         to="/journey/checklist"
         aria-label={`${t('checklist.readiness')}: ${t('checklist.progress', { done, total })}`}
-        className="flex items-center gap-4 rounded-card border border-line bg-soft-white p-4"
+        className="flex items-center gap-4 rounded-card border border-line bg-soft-white px-4 py-3"
       >
         <Ring pct={pct} />
         <span>
@@ -125,7 +123,7 @@ export function HomeScreen() {
 function Ring({ pct }: { pct: number }) {
   const c = 2 * Math.PI * 16
   return (
-    <svg aria-hidden="true" viewBox="0 0 40 40" className="h-16 w-16 shrink-0">
+    <svg aria-hidden="true" viewBox="0 0 40 40" className="h-13 w-13 shrink-0">
       <circle cx="20" cy="20" r="16" fill="none" stroke="#f3ead6" strokeWidth="4" />
       <circle
         cx="20"
@@ -151,12 +149,12 @@ function Tile({ to, label, icon, dark }: { to: string; label: string; icon: Reac
     <li>
       <Link
         to={to}
-        className={`flex min-h-24 flex-col justify-between gap-2 rounded-card border p-4 font-semibold shadow-[0_12px_26px_-20px_rgb(90_70_20/0.45)] ${
+        className={`flex min-h-16 items-center gap-3 rounded-card border px-3 py-3 font-semibold shadow-[0_12px_26px_-20px_rgb(90_70_20/0.45)] ${
           dark ? 'border-emerald-deep bg-emerald-deep text-soft-white' : 'border-line bg-soft-white text-emerald-deep'
         }`}
       >
         <span
-          className={`grid h-10 w-10 place-items-center rounded-xl border ${dark ? 'border-gold-200/40 bg-white/10' : 'border-gold-200 bg-gold-50'}`}
+          className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl border ${dark ? 'border-gold-200/40 bg-white/10' : 'border-gold-200 bg-gold-50'}`}
         >
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={dark ? '#e8d6a8' : '#9c7b3c'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             {icon}
