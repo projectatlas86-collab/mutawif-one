@@ -134,6 +134,33 @@ export async function startNewJourney(): Promise<PastJourney | null> {
   return past
 }
 
+const CARRY_KEY = 'mutawif.carryTicks'
+
+/** Remembers built-in checklist items this phone had ticked, to tick them on the family list after joining. */
+export function carryTicks(textKeys: string[]) {
+  try {
+    if (textKeys.length) localStorage.setItem(CARRY_KEY, JSON.stringify(textKeys))
+  } catch {
+    // storage unavailable: the ticks are simply not carried over
+  }
+}
+
+/** Ticks carried-over items once the family checklist is on this phone; keeps waiting until it is. */
+export async function applyCarriedTicks(): Promise<void> {
+  let keys: string[]
+  try {
+    keys = JSON.parse(localStorage.getItem(CARRY_KEY) ?? '[]') as string[]
+  } catch {
+    keys = []
+  }
+  if (!keys.length) return
+  const family = await db.checklist.filter((c) => !c.deleted && Boolean(c.textKey) && c.journeyId === LOCAL_JOURNEY_ID).toArray()
+  if (!family.length) return // family list not downloaded yet; try after the next sync
+  const wanted = new Set(keys)
+  for (const c of family) if (wanted.has(c.textKey!) && !c.done) await toggleChecklistItem(c)
+  localStorage.removeItem(CARRY_KEY)
+}
+
 export async function pendingChangeCount(): Promise<number> {
   return db.outbox.count()
 }

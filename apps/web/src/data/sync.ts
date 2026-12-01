@@ -1,4 +1,5 @@
 import { db, type RecordMeta } from './db'
+import { applyCarriedTicks } from './repository'
 
 /**
  * Sync engine (Master Instruction 8.6). Local data is always saved first; this pushes queued changes
@@ -113,6 +114,7 @@ export async function runSync(): Promise<SyncSummary> {
       } else summary.failed++
     }
     if (t.pull) await t.pull().catch(() => {})
+    await applyCarriedTicks().catch(() => {})
   } finally {
     running = false
     listeners.forEach((l) => l())
@@ -123,7 +125,7 @@ export async function runSync(): Promise<SyncSummary> {
 let started = false
 let timer: ReturnType<typeof setInterval> | undefined
 
-/** Starts automatic retries: on load, when back online, when reopened, and every minute while open. */
+/** Starts automatic sync: on load, when back online, when reopened, soon after each change, and every 15 s while open. */
 export function startAutoSync() {
   const trigger = () => void runSync().catch(() => {})
   if (!started) {
@@ -134,7 +136,14 @@ export function startAutoSync() {
     })
     timer = setInterval(() => {
       if (document.visibilityState === 'visible' && transport) trigger()
-    }, 60_000)
+    }, 15_000)
+    // Send a change to the family soon after it is saved (one sync for a burst of taps).
+    let soon: ReturnType<typeof setTimeout> | undefined
+    db.outbox.hook('creating', () => {
+      if (!transport) return
+      if (soon) clearTimeout(soon)
+      soon = setTimeout(trigger, 1500)
+    })
   }
   trigger()
 }

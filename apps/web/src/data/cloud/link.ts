@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { db, LOCAL_JOURNEY_ID, newId, type RecordMeta } from '../db'
-import { ensureLocalJourney } from '../repository'
+import { carryTicks, ensureLocalJourney } from '../repository'
 import { getPrefs, updatePrefs } from '../../shared/storage/prefs'
 import { runSync, setSyncTransport } from '../sync'
 import { PERSONAL_TABLES, SHARED_TABLES, SupabaseTransport, resetPullMarker, toCloudData } from './transport'
@@ -98,7 +98,8 @@ export async function linkAccount(sb: SupabaseClient, userId: string): Promise<L
  * and everything else on this phone is marked to be added. The cloud's travel details are used.
  */
 async function adoptExistingJourney() {
-  const defaults = await db.checklist.filter((c) => Boolean(c.textKey) && !c.done && !c.deleted).toArray()
+  const defaults = await db.checklist.filter((c) => Boolean(c.textKey) && !c.deleted).toArray()
+  carryTicks(defaults.filter((c) => c.done).map((c) => c.textKey!))
   await db.checklist.bulkPut(defaults.map((c) => ({ ...c, deleted: true })))
   const hidden = new Set(defaults.map((d) => d.id))
   await db.outbox.filter((o) => hidden.has(o.recordId)).delete()

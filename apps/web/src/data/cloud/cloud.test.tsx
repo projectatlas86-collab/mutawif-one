@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import '../../i18n'
 import App from '../../app/App'
 import { db, LOCAL_JOURNEY_ID, type Flight } from '../db'
-import { ensureLocalJourney, saveRecord } from '../repository'
+import { applyCarriedTicks, ensureLocalJourney, saveRecord } from '../repository'
 import { runSync, setSyncTransport } from '../sync'
 import { SupabaseTransport, applyRemote, toCloudData } from './transport'
 import { acceptTheirs, keepMine } from './conflicts'
@@ -154,17 +154,19 @@ describe('joining a family journey', () => {
     expect(await joinFamily(expired, UID, 'tok')).toEqual({ ok: false, code: 'expired' })
   })
 
-  it('on success, links to the family journey and hides untouched built-in checklist items', async () => {
+  it('on success, links to the family journey; own built-in list is hidden and its ticks carried to the family list', async () => {
     await ensureLocalJourney()
     const first = (await db.checklist.toArray())[0]
-    await saveRecord('checklist', { ...first, done: true } as never) // a ticked item is kept
+    await saveRecord('checklist', { ...first, done: true } as never)
     await addFlight('MH150')
     const sb = fakeSupabase((name) => (name === 'accept_invitation' ? { data: JID } : { data: { status: 'ok', version: 1 } }))
     expect(await joinFamily(sb, UID, 'tok')).toEqual({ ok: true })
     expect(getPrefs().cloudJourneyId).toBe(JID)
-    const visible = (await db.checklist.toArray()).filter((c) => !c.deleted)
-    expect(visible).toHaveLength(1)
-    expect(visible[0].id).toBe(first.id)
+    expect((await db.checklist.toArray()).filter((c) => !c.deleted)).toHaveLength(0) // no duplicates
+    // the family's list arrives from the cloud: the item this phone had ticked gets ticked there
+    await db.checklist.put({ ...first, id: 'family-item', done: false, deleted: false, version: 1, serverVersion: 1, syncStatus: 'synced' })
+    await applyCarriedTicks()
+    expect((await db.checklist.get('family-item'))?.done).toBe(true)
   })
 })
 
