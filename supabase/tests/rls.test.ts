@@ -8,7 +8,7 @@ import { PGlite } from '@electric-sql/pglite'
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
 import { readFileSync } from 'node:fs'
 
-const migrations = ['20261201000000_family_journeys.sql', '20261201010000_grants.sql'].map((f) =>
+const migrations = ['20261201000000_family_journeys.sql', '20261201010000_grants.sql', '20261201020000_location_and_sos.sql'].map((f) =>
   readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'),
 )
 
@@ -223,5 +223,89 @@ describe('anonymous visitors', () => {
     await createJourney(ALICE)
     await expect(as(null, 'select * from public.journeys')).rejects.toThrow()
     await expect(as(null, `select public.create_journey(null, 'x', '{}'::jsonb)`)).rejects.toThrow()
+  })
+})
+
+describe('location sharing (Sprint 7)', () => {
+  const start = (u: string, j: string, mins: number) =>
+    as(u, 'select public.start_location_sharing($1, $2, 21.4225, 39.8262, 15) as e', [j, mins])
+  const shares = (u: string) => as<{ user_id: string; lat: number }>(u, 'select user_id, lat from public.location_shares')
+
+  it('only family members see a shared location; outsiders see nothing', async () => {
+    const j = await createJourney(ALICE)
+    await accept(BOB, await invite(ALICE, j))
+    await start(ALICE, j, 120)
+    expect(await shares(BOB)).toHaveLength(1)
+    expect(await shares(CARA)).toHaveLength(0)
+    await expect(start(CARA, j, 30)).rejects.toThrow(/not allowed/)
+  })
+
+  it('keeps only the latest point (no history)', async () => {
+    const j = await createJourney(ALICE)
+    await start(ALICE, j, 120)
+    await as(ALICE, 'select public.update_location($1, 21.5, 39.9, 10)', [j])
+    await as(ALICE, 'select public.update_location($1, 21.6, 39.95, 10)', [j])
+    const rows = await db.query<{ n: number }>('select count(*)::int as n from public.location_shares')
+    expect(rows.rows[0].n).toBe(1)
+    expect((await shares(ALICE))[0].lat).toBeCloseTo(21.6)
+  })
+
+  it('expires automatically and the expired point is deleted on the next update', async () => {
+    const j = await createJourney(ALICE)
+    await accept(BOB, await invite(ALICE, j))
+    await start(ALICE, j, 30)
+    await db.query(`update public.location_shares set expires_at = now() - interval '1 second'`)
+    expect(await shares(BOB)).toHaveLength(0)
+    const r = await as<{ ok: boolean }>(ALICE, 'select public.update_location($1, 1, 1, 1) as ok', [j])
+    expect(r[0].ok).toBe(false)
+    expect((await db.query<{ n: number }>('select count(*)::int as n from public.location_shares')).rows[0].n).toBe(0)
+  })
+
+  it('stopping deletes the point; removing a member deletes their point', async () => {
+    const j = await createJourney(ALICE)
+    await accept(BOB, await invite(ALICE, j))
+    await start(ALICE, j, 60)
+    await as(ALICE, 'select public.stop_location_sharing($1)', [j])
+    expect(await shares(BOB)).toHaveLength(0)
+    await start(BOB, j, 60)
+    await as(ALICE, 'delete from public.journey_members where journey_id = $1 and user_id = $2', [j, BOB])
+    expect((await db.query<{ n: number }>('select count(*)::int as n from public.location_shares')).rows[0].n).toBe(0)
+  })
+
+  it('rejects durations outside 1 minute to 24 hours', async () => {
+    const j = await createJourney(ALICE)
+    await expect(start(ALICE, j, 0)).rejects.toThrow(/invalid duration/)
+    await expect(start(ALICE, j, 1441)).rejects.toThrow(/invalid duration/)
+  })
+})
+
+describe('family SOS alerts (Sprint 7)', () => {
+  const send = (u: string, j: string) =>
+    as<{ id: string }>(u, `select public.send_sos($1, 'lost', 'Pintu 79', null, null, null) as id`, [j]).then((r) => r[0].id)
+  const alerts = (u: string) => as<{ id: string; resolved_at: string | null }>(u, 'select id, resolved_at from public.sos_alerts')
+
+  it('family members receive the alert; outsiders do not and cannot send', async () => {
+    const j = await createJourney(ALICE)
+    await accept(BOB, await invite(ALICE, j))
+    await send(BOB, j)
+    expect(await alerts(ALICE)).toHaveLength(1)
+    expect(await alerts(CARA)).toHaveLength(0)
+    await expect(send(CARA, j)).rejects.toThrow(/not allowed/)
+  })
+
+  it('only the sender can mark it resolved', async () => {
+    const j = await createJourney(ALICE)
+    await accept(BOB, await invite(ALICE, j))
+    const id = await send(BOB, j)
+    await as(ALICE, 'select public.resolve_sos($1)', [id])
+    expect((await alerts(ALICE))[0].resolved_at).toBeNull()
+    await as(BOB, 'select public.resolve_sos($1)', [id])
+    expect((await alerts(ALICE))[0].resolved_at).not.toBeNull()
+  })
+
+  it('alerts cannot be written directly or by anonymous visitors', async () => {
+    const j = await createJourney(ALICE)
+    await expect(as(ALICE, `insert into public.sos_alerts (journey_id, user_id, category) values ($1, $2, 'other')`, [j, ALICE])).rejects.toThrow()
+    await expect(as(null, 'select * from public.sos_alerts')).rejects.toThrow()
   })
 })
