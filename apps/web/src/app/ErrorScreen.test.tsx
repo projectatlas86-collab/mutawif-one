@@ -15,7 +15,7 @@ describe('crash safety net', () => {
       </ErrorScreen>,
     )
     expect(screen.getByRole('alert')).toHaveTextContent('Data anda masih selamat')
-    expect(screen.getByRole('button', { name: 'Muat semula / Reload' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Baiki & muat semula / Repair & reload' })).toBeInTheDocument()
     expect(screen.getByText(/test crash/)).toBeInTheDocument()
     spy.mockRestore()
   })

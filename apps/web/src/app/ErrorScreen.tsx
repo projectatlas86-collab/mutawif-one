@@ -25,13 +25,25 @@ export class ErrorScreen extends Component<{ children: ReactNode }, { error: Err
         </p>
         <button
           type="button"
-          onClick={() => window.location.replace('/')}
+          onClick={() => void repairAndReload()}
           className="min-h-14 rounded-button bg-emerald px-6 text-lg font-semibold text-soft-white"
         >
-          Muat semula / Reload
+          Baiki & muat semula / Repair & reload
         </button>
         <p className="text-sm text-muted">Untuk pembangun / for the developer: {error.name}: {error.message}</p>
       </div>
     )
+  }
+}
+
+/** Same repair as the start-up check: drop the offline app files (never the user's data), then reload. */
+async function repairAndReload() {
+  try {
+    const regs = (await navigator.serviceWorker?.getRegistrations()) ?? []
+    await Promise.all(regs.map((r) => r.unregister()))
+    const keys = (await window.caches?.keys()) ?? []
+    await Promise.all(keys.map((k) => caches.delete(k)))
+  } finally {
+    window.location.replace('/')
   }
 }
