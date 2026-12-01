@@ -21,6 +21,7 @@ import { ResetPasswordScreen } from '../features/account/ResetPasswordScreen'
 import { ConflictsScreen } from '../features/account/ConflictsScreen'
 import { FamilyScreen } from '../features/family/FamilyScreen'
 import { JoinScreen } from '../features/family/JoinScreen'
+import { ScrollToTop } from './ScrollToTop'
 import { FeedbackScreen } from '../features/profile/FeedbackScreen'
 import { JourneysScreen } from '../features/profile/JourneysScreen'
 import { JourneyScreen } from '../features/journey/JourneyScreen'
@@ -36,6 +37,8 @@ export default function App() {
   }, [prefs.fontScale])
 
   return (
+    <>
+    <ScrollToTop />
     <Routes>
       <Route path="welcome" element={<WelcomeScreen />} />
       <Route path="onboarding" element={<OnboardingScreen />} />
@@ -68,5 +71,6 @@ export default function App() {
         <Route path="*" element={<PlaceholderScreen titleKey="screens.notFound" />} />
       </Route>
     </Routes>
+    </>
   )
 }
