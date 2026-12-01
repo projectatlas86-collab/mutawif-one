@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { LanguageToggle } from '../shared/components/LanguageToggle'
 import { OfflineBanner } from '../shared/components/OfflineBanner'
 import { StorageBanner } from '../shared/components/StorageBanner'
+import { FamilyAlertBanner } from '../features/family/FamilyAlertBanner'
 import { UpdatePrompt } from '../shared/components/UpdatePrompt'
 import { NavIcon, type NavIconName } from '../shared/components/NavIcon'
 
@@ -39,6 +40,7 @@ export function AppLayout() {
         <OfflineBanner />
       </div>
       <StorageBanner />
+      <FamilyAlertBanner />
 
       <main id="main" className="flex-1 px-4 py-6">
         <Outlet />

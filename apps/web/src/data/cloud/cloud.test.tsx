@@ -212,3 +212,28 @@ describe('account screen', () => {
     expect(await screen.findByText(/Log masuk dahulu/)).toBeInTheDocument()
   })
 })
+
+describe('family live features', () => {
+  it('minutesAgo rounds to whole minutes and never goes negative', async () => {
+    const { minutesAgo } = await import('./live')
+    const now = Date.parse('2026-12-01T10:00:00Z')
+    expect(minutesAgo('2026-12-01T09:55:10Z', now)).toBe(5)
+    expect(minutesAgo('2026-12-01T10:01:00Z', now)).toBe(0)
+  })
+
+  it('SOS screen explains that in-app family alerts need an account and a family journey', async () => {
+    updatePrefs({ onboarded: true })
+    setSupabaseForTests(null)
+    render(
+      <MemoryRouter initialEntries={['/emergency']}>
+        <CloudProvider>
+          <App />
+        </CloudProvider>
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Tidak boleh tahan? Tekan di sini' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ya, mulakan' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sediakan mesej SOS' }))
+    expect(await screen.findByText(/log masuk dan sertai perjalanan keluarga/)).toBeInTheDocument()
+  })
+})

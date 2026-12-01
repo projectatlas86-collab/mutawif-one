@@ -5,6 +5,7 @@ import { useContacts } from '../../data/hooks'
 import { getPrefs, updatePrefs } from '../../shared/storage/prefs'
 import { buildSosMessage, getLocationOnce, type SosLocation } from './sosMessage'
 import { telLink, toInternational, whatsappLink } from './phone'
+import { FamilySosButton } from './FamilySosButton'
 
 const CATEGORIES: SosCategory[] = ['lost', 'medical', 'assistance', 'documents', 'other']
 
@@ -259,7 +260,7 @@ export function SosFlow({ onClose }: { onClose: () => void }) {
       </button>
       <ActionStatus state={actions['share:']} onConfirm={() => void confirmSent('share:')} kind="share" />
 
-      <p className="text-sm text-muted">{t('sos.familyLater')}</p>
+      <FamilySosButton category={category} message={message.trim() || undefined} location={location} />
       <button type="button" onClick={onClose} className="min-h-14 rounded-button bg-emerald px-6 font-semibold text-soft-white">
         {t('sos.done')}
       </button>

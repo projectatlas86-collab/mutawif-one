@@ -15,6 +15,7 @@ import {
 } from '../../data/cloud/family'
 import { updatePrefs, usePrefs } from '../../shared/storage/prefs'
 import { formatDate } from '../../shared/format'
+import { FamilyLocations } from './FamilyLocations'
 
 /** Family Journey (Master Instruction 9.3–9.5): members, secure invitations, removal. */
 export function FamilyScreen() {
@@ -135,6 +136,8 @@ function FamilyManager({ journeyId, myId }: { journeyId: string; myId: string })
         </ul>
         {isOwner && <p className="mt-2 text-sm text-muted">{t('family.removeNote')}</p>}
       </section>
+
+      {members && <FamilyLocations sb={sb} journeyId={journeyId} myId={myId} members={members} />}
 
       {isOwner ? (
         <section className="rounded-card border border-line bg-soft-white p-5">
