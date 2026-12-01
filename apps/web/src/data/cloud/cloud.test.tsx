@@ -27,7 +27,7 @@ function fakeSupabase(rpc: RpcHandler, tables: Record<string, unknown[]> = {}) {
   const builder = (table: string) => {
     const result = { data: tables[table] ?? [], error: null as null | { message: string } }
     const b: Record<string, unknown> = {}
-    for (const m of ['select', 'eq', 'gt', 'order', 'limit', 'in', 'update', 'delete', 'upsert']) b[m] = () => b
+    for (const m of ['select', 'eq', 'gt', 'order', 'limit', 'in', 'update', 'delete', 'upsert', 'insert']) b[m] = () => b
     b.maybeSingle = () => Promise.resolve({ data: (result.data as unknown[])[0] ?? null, error: null })
     b.then = (ok: (v: unknown) => unknown) => Promise.resolve(result).then(ok)
     return b
@@ -42,6 +42,7 @@ function fakeSupabase(rpc: RpcHandler, tables: Record<string, unknown[]> = {}) {
     from: builder,
     auth: {
       getSession: () => Promise.resolve({ data: { session: null } }),
+      getUser: () => Promise.resolve({ data: { user: { user_metadata: { display_name: 'Ujian' } } } }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
       signInWithPassword: () => Promise.resolve({ data: {}, error: { message: 'Invalid login credentials', code: 'invalid_credentials' } }),
     },

@@ -25,9 +25,11 @@ const PULL_KEY = 'mutawif.lastPull'
 export class SupabaseTransport implements SyncTransport {
   private sb: SupabaseClient
   private journeyId: string
-  constructor(sb: SupabaseClient, journeyId: string) {
+  private onRemoved?: () => void
+  constructor(sb: SupabaseClient, journeyId: string, onRemoved?: () => void) {
     this.sb = sb
     this.journeyId = journeyId
+    this.onRemoved = onRemoved
   }
 
   async push(table: string, record: RecordMeta): Promise<PushResult> {
@@ -79,6 +81,11 @@ export class SupabaseTransport implements SyncTransport {
 
     const j = await this.sb.from('journeys').select('data, version').eq('id', this.journeyId).maybeSingle()
     if (j.error) throw j.error
+    if (!j.data) {
+      // The journey is no longer visible: this account was removed from it (or it was deleted).
+      this.onRemoved?.()
+      return
+    }
     if (j.data) await applyRemote('journeys', LOCAL_JOURNEY_ID, j.data.data as Record<string, unknown>, j.data.version, false)
 
     const shared = await this.sb

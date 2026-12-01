@@ -13,7 +13,7 @@ import {
   type Invitation,
   type Member,
 } from '../../data/cloud/family'
-import { usePrefs } from '../../shared/storage/prefs'
+import { updatePrefs, usePrefs } from '../../shared/storage/prefs'
 import { formatDate } from '../../shared/format'
 
 /** Family Journey (Master Instruction 9.3–9.5): members, secure invitations, removal. */
@@ -29,6 +29,14 @@ export function FamilyScreen() {
       </Link>
       <h1 className="text-2xl font-bold">{t('family.title')}</h1>
       <p>{t('family.intro')}</p>
+      {prefs.removedFromFamily && (
+        <div role="status" className="rounded-card border-2 border-gold bg-soft-white p-4">
+          <p className="font-medium">{t('family.removedNotice')}</p>
+          <button type="button" onClick={() => updatePrefs({ removedFromFamily: undefined })} className="mt-2 min-h-12 font-semibold text-emerald underline">
+            {t('storage.dismiss')}
+          </button>
+        </div>
+      )}
       {!configured ? (
         <p className="rounded-card border border-line bg-soft-white p-5">{t('account.notAvailable')}</p>
       ) : session === undefined ? null : !session ? (

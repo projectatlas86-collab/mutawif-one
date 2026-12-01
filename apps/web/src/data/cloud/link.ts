@@ -21,6 +21,15 @@ async function queueUnsynced() {
   }
 }
 
+/** Makes sure the account has a profile (the name family members see), from the sign-up name. */
+async function ensureProfile(sb: SupabaseClient, userId: string) {
+  const existing = await sb.from('profiles').select('id').eq('id', userId).maybeSingle()
+  if (existing.error || existing.data) return
+  const { data } = await sb.auth.getUser()
+  const name = (data.user?.user_metadata?.display_name as string | undefined)?.trim().slice(0, 60) || null
+  await sb.from('profiles').insert({ id: userId, display_name: name })
+}
+
 /**
  * After sign-in: connect this phone's journey to the account (Master Instruction 9.2: guest data is kept).
  * - First time: creates a cloud journey from the local one and uploads everything.
@@ -31,13 +40,21 @@ export async function linkAccount(sb: SupabaseClient, userId: string): Promise<L
   const prefs = getPrefs()
   if (prefs.cloudUserId && prefs.cloudUserId !== userId) return 'other-account'
   try {
+    await ensureProfile(sb, userId)
     const journey = await ensureLocalJourney()
     let journeyId = prefs.cloudJourneyId
     if (!journeyId) {
-      const existing = await sb.from('journeys').select('id, version').eq('deleted', false).order('created_at').limit(1)
+      // Reconnect to the journey this account most recently joined (own or family), if any.
+      const existing = await sb
+        .from('journey_members')
+        .select('journey_id, joined_at')
+        .eq('user_id', userId)
+        .order('joined_at', { ascending: false })
+        .limit(1)
       if (existing.error) throw existing.error
       if (existing.data?.length) {
-        journeyId = existing.data[0].id as string
+        journeyId = existing.data[0].journey_id as string
+        await adoptExistingJourney()
         resetPullMarker()
       } else {
         const id = newId()
@@ -50,12 +67,42 @@ export async function linkAccount(sb: SupabaseClient, userId: string): Promise<L
       updatePrefs({ cloudUserId: userId, cloudJourneyId: journeyId })
     }
     await queueUnsynced()
-    setSyncTransport(new SupabaseTransport(sb, journeyId))
+    setSyncTransport(new SupabaseTransport(sb, journeyId, () => void onRemovedFromJourney(sb, userId)))
     void runSync()
     return 'linked'
   } catch {
     return 'error'
   }
+}
+
+/**
+ * Switching this phone to a journey that already exists in the cloud (joining a family, or a new phone).
+ * Nothing is deleted: untouched built-in checklist items are hidden so the cloud list is not duplicated,
+ * and everything else on this phone is marked to be added. The cloud's travel details are used.
+ */
+async function adoptExistingJourney() {
+  const defaults = await db.checklist.filter((c) => Boolean(c.textKey) && !c.done && !c.deleted).toArray()
+  await db.checklist.bulkPut(defaults.map((c) => ({ ...c, deleted: true })))
+  const hidden = new Set(defaults.map((d) => d.id))
+  await db.outbox.filter((o) => hidden.has(o.recordId)).delete()
+  for (const table of [...SHARED_TABLES, 'journeys'] as string[]) {
+    await db.table(table).toCollection().modify((r: RecordMeta) => {
+      if (!hidden.has(r.id)) {
+        delete r.serverVersion
+        r.syncStatus = 'pending'
+      }
+    })
+  }
+  await db.journeys.update(LOCAL_JOURNEY_ID, { serverVersion: 0 })
+  await db.outbox.where('recordId').equals(LOCAL_JOURNEY_ID).delete()
+}
+
+/** Removed from a family journey: stop syncing there, keep the phone's data, go back to an own journey. */
+async function onRemovedFromJourney(sb: SupabaseClient, userId: string) {
+  setSyncTransport(null)
+  updatePrefs({ cloudJourneyId: undefined, removedFromFamily: true })
+  await db.outbox.clear()
+  await linkAccount(sb, userId)
 }
 
 /** Sign-out keeps all data on the phone; syncing simply stops. */
@@ -86,27 +133,12 @@ export async function joinFamily(sb: SupabaseClient, userId: string, token: stri
     return { ok: false, code }
   }
   const journeyId = data as string
-  // Hide untouched built-in checklist items (the family's list is used instead).
-  const defaults = await db.checklist.filter((c) => Boolean(c.textKey) && !c.done && !c.deleted).toArray()
-  await db.checklist.bulkPut(defaults.map((c) => ({ ...c, deleted: true })))
-  await db.outbox.where('table').equals('checklist').filter((o) => defaults.some((d) => d.id === o.recordId)).delete()
-  // Everything else on this phone is new to the family journey.
-  for (const table of [...SHARED_TABLES, 'journeys'] as string[]) {
-    await db.table(table).toCollection().modify((r: RecordMeta) => {
-      if (!(table === 'checklist' && r.deleted)) {
-        delete r.serverVersion
-        r.syncStatus = 'pending'
-      }
-    })
-  }
-  // The family's journey details (dates, agency) are used from now on; the join screen says so.
-  await db.journeys.update(LOCAL_JOURNEY_ID, { serverVersion: 0 })
-  await db.outbox.where('recordId').equals(LOCAL_JOURNEY_ID).delete()
+  await adoptExistingJourney()
   updatePrefs({ cloudUserId: userId, cloudJourneyId: journeyId })
   resetPullMarker()
   await queueUnsynced()
   await db.outbox.where('recordId').equals(LOCAL_JOURNEY_ID).delete()
-  setSyncTransport(new SupabaseTransport(sb, journeyId))
+  setSyncTransport(new SupabaseTransport(sb, journeyId, () => void onRemovedFromJourney(sb, userId)))
   void runSync()
   return { ok: true }
 }

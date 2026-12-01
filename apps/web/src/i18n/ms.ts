@@ -485,6 +485,7 @@ export const ms = {
     memberNote: 'Anda ahli perjalanan keluarga ini. Hanya pemilik boleh menjemput atau membuang ahli.',
     leave: 'Keluar dari perjalanan keluarga',
     leaveYes: 'Ya, keluar',
+    removedNotice: 'Anda tidak lagi menjadi ahli perjalanan keluarga sebelum ini. Data dalam telefon anda tidak dipadam dan kini disandarkan ke akaun anda sendiri.',
   },
   join: {
     title: 'Sertai perjalanan keluarga',

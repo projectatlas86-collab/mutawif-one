@@ -18,6 +18,7 @@ export type Prefs = {
   displayName?: string // optional, used only in SOS messages the user sends
   cloudUserId?: string // account this phone's data is linked to
   cloudJourneyId?: string // cloud journey the local journey syncs with
+  removedFromFamily?: boolean // show a one-time notice after the owner removed this account
 }
 
 const KEY = 'mutawif.prefs'
@@ -48,6 +49,7 @@ function sanitize(p: Prefs): Prefs {
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
   if (p.cloudUserId && uuid.test(p.cloudUserId)) out.cloudUserId = p.cloudUserId
   if (p.cloudJourneyId && uuid.test(p.cloudJourneyId)) out.cloudJourneyId = p.cloudJourneyId
+  if (p.removedFromFamily === true) out.removedFromFamily = true
   return out
 }
 

@@ -487,6 +487,7 @@ export const en: Translation = {
     memberNote: 'You are a member of this family journey. Only the owner can invite or remove members.',
     leave: 'Leave the family journey',
     leaveYes: 'Yes, leave',
+    removedNotice: 'You are no longer a member of the previous family journey. The data on your phone was not deleted and is now backed up to your own account.',
   },
   join: {
     title: 'Join family journey',
