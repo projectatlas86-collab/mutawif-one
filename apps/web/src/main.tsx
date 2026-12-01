@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router'
 import './index.css'
 import './i18n'
 import App from './app/App.tsx'
+import { ErrorScreen } from './app/ErrorScreen'
 import { CloudProvider } from './data/cloud/CloudProvider'
 import { initData } from './data/migrate'
 import { requestPersistentStorage } from './data/storageStatus'
@@ -23,10 +24,12 @@ startInstallListener()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
-      <CloudProvider>
-        <App />
-      </CloudProvider>
-    </BrowserRouter>
+    <ErrorScreen>
+      <BrowserRouter>
+        <CloudProvider>
+          <App />
+        </CloudProvider>
+      </BrowserRouter>
+    </ErrorScreen>
   </StrictMode>,
 )
