@@ -239,6 +239,7 @@ export const en: Translation = {
   },
   content: {
     doaTitle: 'Doa & Zikir',
+    doaList: 'Dua list (in journey order)',
     guideIntroPending:
       'Guide content is being prepared and will be checked by a qualified religious reviewer before publication.',
     comingSoon: 'Content for this topic is being prepared and will be checked by a qualified religious reviewer.',

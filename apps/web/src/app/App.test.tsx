@@ -206,3 +206,18 @@ describe('guide', () => {
     expect(screen.getByText(/Hamba-Mu datang menyahut panggilan-Mu ya Allah/)).toBeInTheDocument()
   })
 })
+
+describe('doa list', () => {
+  beforeEach(() => updatePrefs({ onboarded: true }))
+
+  it('shows all 11 doa in journey order with a jump list and one draft warning', () => {
+    renderAt('/guide/doa')
+    const list = screen.getByRole('navigation', { name: 'Senarai doa (ikut urutan perjalanan)' })
+    const links = list.querySelectorAll('a')
+    expect(links).toHaveLength(11)
+    expect(links[0]).toHaveTextContent('Doa menaiki kenderaan')
+    expect(links[10]).toHaveTextContent('Doa keluar masjid')
+    expect(screen.getAllByRole('note')).toHaveLength(1)
+    expect(screen.getAllByText('Draf')).toHaveLength(11)
+  })
+})

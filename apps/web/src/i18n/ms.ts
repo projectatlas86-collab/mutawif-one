@@ -237,6 +237,7 @@ export const ms = {
   },
   content: {
     doaTitle: 'Doa & Zikir',
+    doaList: 'Senarai doa (ikut urutan perjalanan)',
     guideIntroPending:
       'Kandungan panduan sedang disediakan dan akan disemak oleh penyemak agama bertauliah sebelum diterbitkan.',
     comingSoon: 'Kandungan untuk topik ini sedang disediakan dan akan disemak oleh penyemak agama bertauliah.',

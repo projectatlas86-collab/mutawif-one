@@ -32,7 +32,7 @@ const pending = (id: string, ms: string, en: string): GuideTopic => ({
 export const BUNDLED_PACK: ContentPack = {
   packId: 'umrah-guide',
   schemaVersion: 1,
-  version: 2,
+  version: 3,
   publishedAt: '2026-12-01',
   guide: [
     draft(
@@ -335,19 +335,19 @@ export const BUNDLED_PACK: ContentPack = {
   ],
   doa: [
     {
-      id: 'talbiah',
-      title: { ms: 'Talbiah', en: 'Talbiah' },
-      arabic: 'لَبَّيْكَ اللّٰهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ',
-      transliteration: "Labbaikallāhumma labbaik, labbaika lā syarīka laka labbaik, innal-ḥamda wan-ni'mata laka wal-mulk, lā syarīka lak.",
+      id: 'safar',
+      title: { ms: 'Doa menaiki kenderaan / musafir', en: 'Dua for travelling' },
+      arabic: 'سُبْحَانَ الَّذِي سَخَّرَ لَنَا هٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ',
+      transliteration: 'Subḥānal-lażī sakhkhara lanā hāżā wa mā kunnā lahū muqrinīn, wa innā ilā rabbinā lamunqalibūn.',
       translation: {
-        ms: 'Hamba-Mu datang menyahut panggilan-Mu ya Allah, hamba-Mu datang menyahut panggilan-Mu. Hamba-Mu datang menyahut panggilan-Mu, Tuhan yang tiada sekutu bagi-Mu, hamba-Mu datang menyahut panggilan-Mu. Sesungguhnya segala puji, nikmat dan kerajaan adalah kepunyaan-Mu, tiada sekutu bagi-Mu.',
-        en: 'Here I am, O Allah, here I am. Here I am, You have no partner, here I am. Truly all praise, blessings and dominion belong to You. You have no partner.',
+        ms: 'Maha Suci Allah yang telah memudahkan kenderaan ini bagi kami, sedangkan kami tidak mampu menguasainya, dan sesungguhnya kepada Tuhan kamilah kami akan kembali.',
+        en: 'Glory be to the One who has placed this at our service, for we could not have done it ourselves, and to our Lord we will surely return.',
       },
       context: {
-        ms: 'Disunatkan selepas niat ihram hingga sebelum memulakan tawaf umrah.',
-        en: 'Recited after the ihram intention until tawaf of Umrah begins.',
+        ms: 'Ketika menaiki kenderaan untuk memulakan perjalanan.',
+        en: 'When boarding transport at the start of the journey.',
       },
-      sources: src('1'),
+      sources: [{ title: 'Al-Quran, Surah az-Zukhruf', reference: 'ayat 13–14' }, { title: 'Sahih Muslim', reference: 'no. 1342' }],
       status: 'draft',
     },
     {
@@ -364,6 +364,150 @@ export const BUNDLED_PACK: ContentPack = {
         en: 'The intention is made in the heart at the miqat; saying these words helps.',
       },
       sources: src('14'),
+      status: 'draft',
+    },
+    {
+      id: 'talbiah',
+      title: { ms: 'Talbiah', en: 'Talbiah' },
+      arabic: 'لَبَّيْكَ اللّٰهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ',
+      transliteration: "Labbaikallāhumma labbaik, labbaika lā syarīka laka labbaik, innal-ḥamda wan-ni'mata laka wal-mulk, lā syarīka lak.",
+      translation: {
+        ms: 'Hamba-Mu datang menyahut panggilan-Mu ya Allah, hamba-Mu datang menyahut panggilan-Mu. Hamba-Mu datang menyahut panggilan-Mu, Tuhan yang tiada sekutu bagi-Mu, hamba-Mu datang menyahut panggilan-Mu. Sesungguhnya segala puji, nikmat dan kerajaan adalah kepunyaan-Mu, tiada sekutu bagi-Mu.',
+        en: 'Here I am, O Allah, here I am. Here I am, You have no partner, here I am. Truly all praise, blessings and dominion belong to You. You have no partner.',
+      },
+      context: {
+        ms: 'Disunatkan selepas niat ihram hingga sebelum memulakan tawaf umrah.',
+        en: 'Recited after the ihram intention until tawaf of Umrah begins.',
+      },
+      sources: src('1'),
+      status: 'draft',
+    },
+    {
+      id: 'masuk-masjid',
+      title: { ms: 'Doa masuk masjid', en: 'Dua for entering the mosque' },
+      arabic: 'اللّٰهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ',
+      transliteration: 'Allāhummaftaḥ lī abwāba raḥmatik.',
+      translation: {
+        ms: 'Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu.',
+        en: 'O Allah, open for me the doors of Your mercy.',
+      },
+      context: {
+        ms: 'Ketika masuk ke Masjidil Haram atau Masjid Nabawi, dengan kaki kanan.',
+        en: 'When entering Masjidil Haram or Masjid Nabawi, right foot first.',
+      },
+      sources: [{ title: 'Sahih Muslim', reference: 'no. 713' }],
+      status: 'draft',
+    },
+    {
+      id: 'takbir-hajar',
+      title: { ms: 'Takbir di sudut Hajar al-Aswad', en: 'Takbir at the Black Stone corner' },
+      arabic: 'اللّٰهُ أَكْبَرُ',
+      transliteration: 'Allāhu akbar.',
+      translation: {
+        ms: 'Allah Maha Besar.',
+        en: 'Allah is the Greatest.',
+      },
+      context: {
+        ms: 'Setiap kali sampai di sudut Hajar al-Aswad semasa tawaf, sambil berisyarat ke arahnya.',
+        en: 'Each time you reach the Black Stone corner during tawaf, while pointing towards it.',
+      },
+      sources: [{ title: 'Sahih al-Bukhari', reference: 'no. 1613' }],
+      status: 'draft',
+    },
+    {
+      id: 'rabbana-atina',
+      title: { ms: 'Antara Rukun Yamani dan Hajar al-Aswad', en: 'Between the Yemeni Corner and the Black Stone' },
+      arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
+      transliteration: 'Rabbanā ātinā fid-dunyā ḥasanah, wa fil-ākhirati ḥasanah, wa qinā \'ażāban-nār.',
+      translation: {
+        ms: 'Wahai Tuhan kami, berikanlah kami kebaikan di dunia dan kebaikan di akhirat, dan peliharalah kami daripada azab neraka.',
+        en: 'Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.',
+      },
+      context: {
+        ms: 'Dibaca semasa tawaf, antara Rukun Yamani dan sudut Hajar al-Aswad.',
+        en: 'Recited during tawaf between the Yemeni Corner and the Black Stone corner.',
+      },
+      sources: [{ title: 'Al-Quran, Surah al-Baqarah', reference: 'ayat 201' }, { title: 'Sunan Abi Dawud', reference: 'no. 1892' }],
+      status: 'draft',
+    },
+    {
+      id: 'maqam-ibrahim',
+      title: { ms: 'Di Maqam Ibrahim selepas tawaf', en: 'At Maqam Ibrahim after tawaf' },
+      arabic: 'وَاتَّخِذُوا مِنْ مَقَامِ إِبْرَاهِيمَ مُصَلًّى',
+      transliteration: 'Wattakhiżū mim-maqāmi Ibrāhīma muṣallā.',
+      translation: {
+        ms: 'Dan jadikanlah sebahagian Maqam Ibrahim itu tempat solat.',
+        en: 'And take the station of Ibrahim as a place of prayer.',
+      },
+      context: {
+        ms: 'Dibaca ketika menuju Maqam Ibrahim untuk solat sunat tawaf dua rakaat (di belakangnya jika mudah, atau di mana-mana dalam masjid).',
+        en: 'Recited when going to Maqam Ibrahim for the two-rakaat sunnah tawaf prayer (behind it if easy, or anywhere in the mosque).',
+      },
+      sources: [{ title: 'Al-Quran, Surah al-Baqarah', reference: 'ayat 125' }, { title: 'Sahih Muslim', reference: 'no. 1218 (hadis Jabir)' }],
+      status: 'draft',
+    },
+    {
+      id: 'safa-ayat',
+      title: { ms: 'Ketika menghampiri Bukit Safa', en: 'Approaching Mount Safa' },
+      arabic: 'إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللّٰهِ، أَبْدَأُ بِمَا بَدَأَ اللّٰهُ بِهِ',
+      transliteration: 'Innaṣ-ṣafā wal-marwata min sya\'ā\'irillāh. Abda\'u bimā bada\'allāhu bih.',
+      translation: {
+        ms: 'Sesungguhnya Safa dan Marwah adalah sebahagian daripada syiar Allah. Aku mulakan dengan apa yang Allah mulakan.',
+        en: 'Indeed Safa and Marwah are among the symbols of Allah. I begin with what Allah began with.',
+      },
+      context: {
+        ms: 'Dibaca sekali sahaja, ketika mula menghampiri Safa untuk sa\'ie pertama.',
+        en: 'Recited once, when first approaching Safa to begin sa\'ie.',
+      },
+      sources: [{ title: 'Al-Quran, Surah al-Baqarah', reference: 'ayat 158' }, { title: 'Sahih Muslim', reference: 'no. 1218 (hadis Jabir)' }],
+      status: 'draft',
+    },
+    {
+      id: 'safa-marwah-zikir',
+      title: { ms: 'Zikir di atas Safa dan Marwah', en: 'Remembrance on Safa and Marwah' },
+      arabic: 'اللّٰهُ أَكْبَرُ، اللّٰهُ أَكْبَرُ، اللّٰهُ أَكْبَرُ، لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ',
+      transliteration: 'Allāhu akbar, Allāhu akbar, Allāhu akbar. Lā ilāha illallāhu waḥdahū lā syarīka lah, lahul-mulku wa lahul-ḥamdu wa huwa \'alā kulli syai\'in qadīr. Lā ilāha illallāhu waḥdah, anjaza wa\'dah, wa naṣara \'abdah, wa hazamal-aḥzāba waḥdah.',
+      translation: {
+        ms: 'Allah Maha Besar (3 kali). Tiada Tuhan selain Allah, Yang Maha Esa, tiada sekutu bagi-Nya. Bagi-Nya kerajaan dan bagi-Nya segala puji, dan Dia Maha Berkuasa atas segala sesuatu. Tiada Tuhan selain Allah Yang Maha Esa; Dia menunaikan janji-Nya, menolong hamba-Nya, dan mengalahkan tentera bersekutu dengan sendiri-Nya.',
+        en: 'Allah is the Greatest (3 times). There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things. There is no god but Allah alone; He fulfilled His promise, aided His servant, and defeated the confederates alone.',
+      },
+      context: {
+        ms: 'Di atas Safa dan Marwah, menghadap Kaabah. Baca zikir ini dan berdoa dengan doa sendiri; diulang tiga kali.',
+        en: 'On Safa and Marwah, facing the Kaabah. Recite this and make your own dua; repeat three times.',
+      },
+      sources: [{ title: 'Sahih Muslim', reference: 'no. 1218 (hadis Jabir)' }],
+      status: 'draft',
+    },
+    {
+      id: 'saie-doa',
+      title: { ms: 'Doa semasa sa\'ie', en: 'Dua during sa\'ie' },
+      arabic: 'رَبِّ اغْفِرْ وَارْحَمْ، إِنَّكَ أَنْتَ الْأَعَزُّ الْأَكْرَمُ',
+      transliteration: 'Rabbighfir warḥam, innaka antal-a\'azzul-akram.',
+      translation: {
+        ms: 'Wahai Tuhanku, ampunilah dan rahmatilah, sesungguhnya Engkaulah Yang Maha Perkasa lagi Maha Mulia.',
+        en: 'My Lord, forgive and have mercy; truly You are the Most Mighty, the Most Generous.',
+      },
+      context: {
+        ms: 'Antara lain dibaca di kawasan lampu hijau semasa sa\'ie. Ia athar (amalan sahabat, Ibn Mas\'ud dan Ibn Umar), bukan doa wajib; boleh juga berdoa dengan doa sendiri.',
+        en: 'Among others, recited between the green lights during sa\'ie. It is reported from Companions (Ibn Mas\'ud and Ibn Umar), not an obligatory dua; you may also make your own dua.',
+      },
+      sources: [{ title: 'Musannaf Ibn Abi Syaibah', reference: 'athar Ibn Mas\'ud dan Ibn Umar' }],
+      status: 'draft',
+    },
+    {
+      id: 'keluar-masjid',
+      title: { ms: 'Doa keluar masjid', en: 'Dua for leaving the mosque' },
+      arabic: 'اللّٰهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ',
+      transliteration: 'Allāhumma innī as\'aluka min faḍlik.',
+      translation: {
+        ms: 'Ya Allah, sesungguhnya aku memohon kurniaan-Mu.',
+        en: 'O Allah, I ask You of Your bounty.',
+      },
+      context: {
+        ms: 'Ketika keluar dari masjid, dengan kaki kiri.',
+        en: 'When leaving the mosque, left foot first.',
+      },
+      sources: [{ title: 'Sahih Muslim', reference: 'no. 713' }],
       status: 'draft',
     },
   ],
