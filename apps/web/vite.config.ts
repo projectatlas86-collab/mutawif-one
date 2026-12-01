@@ -33,6 +33,8 @@ export default defineConfig({
         // Precache the whole app shell so every screen opens offline.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: '/index.html',
+        // SOS push notifications (shown even when the app is closed).
+        importScripts: ['push-sw.js'],
         cleanupOutdatedCaches: true,
       },
       devOptions: { enabled: false },

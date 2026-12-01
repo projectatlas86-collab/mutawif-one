@@ -70,6 +70,20 @@ export async function sendFamilySos(
   return r.data as string
 }
 
+/**
+ * Asks the server to send push notifications for an alert to the other members' phones.
+ * Returns how many phones the push service accepted, or null if it could not be done.
+ */
+export async function notifyFamilyPush(sb: SupabaseClient, alertId: string): Promise<number | null> {
+  try {
+    const r = await sb.functions.invoke('notify-sos', { body: { alertId } })
+    if (r.error) return null
+    return typeof r.data?.sent === 'number' ? r.data.sent : null
+  } catch {
+    return null
+  }
+}
+
 export async function resolveFamilySos(sb: SupabaseClient, id: string) {
   const r = await sb.rpc('resolve_sos', { p_id: id })
   if (r.error) throw r.error

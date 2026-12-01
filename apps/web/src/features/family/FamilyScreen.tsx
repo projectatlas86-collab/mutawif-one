@@ -16,6 +16,7 @@ import {
 import { updatePrefs, usePrefs } from '../../shared/storage/prefs'
 import { formatDate } from '../../shared/format'
 import { FamilyLocations } from './FamilyLocations'
+import { PushCard } from './PushCard'
 
 /** Family Journey (Master Instruction 9.3–9.5): members, secure invitations, removal. */
 export function FamilyScreen() {
@@ -50,7 +51,10 @@ export function FamilyScreen() {
       ) : link !== 'linked' || !prefs.cloudJourneyId ? (
         <p className="rounded-card border border-line bg-soft-white p-5">{t('account.linking')}</p>
       ) : (
-        <FamilyManager journeyId={prefs.cloudJourneyId} myId={session.user.id} />
+        <>
+          <PushCard sb={getSupabase()!} />
+          <FamilyManager journeyId={prefs.cloudJourneyId} myId={session.user.id} />
+        </>
       )}
     </div>
   )

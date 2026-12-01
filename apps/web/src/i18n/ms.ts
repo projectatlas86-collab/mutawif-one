@@ -611,6 +611,23 @@ export const ms = {
     itineraryCount_one: '{{count}} item jadual',
     itineraryCount_other: '{{count}} item jadual',
   },
+  push: {
+    title: 'Notifikasi SOS',
+    turnOn: 'Hidupkan notifikasi SOS',
+    turnOff: 'Matikan notifikasi di telefon ini',
+    state: {
+      off: 'Terima amaran SOS daripada keluarga walaupun aplikasi ditutup.',
+      on: 'Hidup di telefon ini. Anda akan menerima amaran SOS daripada keluarga walaupun aplikasi ditutup.',
+      denied: 'Notifikasi disekat untuk aplikasi ini. Benarkan di tetapan telefon: Tetapan → Aplikasi → Chrome (atau Mutawif One) → Notifikasi.',
+      unsupported: 'Telefon atau pelayar ini tidak menyokong notifikasi. Amaran SOS masih kelihatan bila aplikasi dibuka.',
+      'ios-install': 'Di iPhone, pasang aplikasi ke Skrin Utama dahulu (Kongsi → Tambah ke Skrin Utama, iOS 16.4 ke atas), kemudian buka dari ikon untuk hidupkan notifikasi.',
+    },
+    failed: 'Tidak dapat menghidupkan notifikasi. Semak internet dan cuba lagi.',
+    privacy: 'Hanya alamat notifikasi telefon ini disimpan pada akaun anda. Ia digunakan untuk amaran SOS keluarga sahaja.',
+    sentTo_one: 'Notifikasi dihantar ke {{count}} telefon ahli keluarga.',
+    sentTo_other: 'Notifikasi dihantar ke {{count}} telefon ahli keluarga.',
+    noneSent: 'Tiada telefon ahli keluarga yang menghidupkan notifikasi; mereka akan nampak amaran bila membuka aplikasi.',
+  },
 }
 
 export type Translation = typeof ms

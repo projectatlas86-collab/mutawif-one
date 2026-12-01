@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getSupabase } from '../../data/cloud/client'
 import { useCloud } from '../../data/cloud/cloudContext'
-import { sendFamilySos } from '../../data/cloud/live'
+import { notifyFamilyPush, sendFamilySos } from '../../data/cloud/live'
 import type { SosCategory } from '../../data/db'
 import { usePrefs } from '../../shared/storage/prefs'
 import type { SosLocation } from './sosMessage'
@@ -18,6 +18,7 @@ export function FamilySosButton({ category, message, location }: { category: Sos
   const { session, link } = useCloud()
   const { cloudJourneyId } = usePrefs()
   const [status, setStatus] = useState<Status>('idle')
+  const [pushed, setPushed] = useState<number | null>()
   const sb = getSupabase()
 
   if (!sb || !session || link !== 'linked' || !cloudJourneyId) {
@@ -28,8 +29,9 @@ export function FamilySosButton({ category, message, location }: { category: Sos
     if (!navigator.onLine) return setStatus('offline')
     setStatus('sending')
     try {
-      await sendFamilySos(sb, cloudJourneyId, { category, message, location })
+      const alertId = await sendFamilySos(sb, cloudJourneyId, { category, message, location })
       setStatus('sent')
+      setPushed(await notifyFamilyPush(sb, alertId))
     } catch {
       setStatus(navigator.onLine ? 'failed' : 'offline')
     }
@@ -49,6 +51,9 @@ export function FamilySosButton({ category, message, location }: { category: Sos
         <p role="status" className={`mt-2 font-semibold ${status === 'sent' ? 'text-emerald' : 'text-danger'}`}>
           {t(`sos.family.${status}`)}
         </p>
+      )}
+      {status === 'sent' && pushed !== undefined && (
+        <p className="mt-1 text-sm">{pushed ? t('push.sentTo', { count: pushed }) : t('push.noneSent')}</p>
       )}
       {(status === 'failed' || status === 'offline') && (
         <button type="button" onClick={() => void send()} className="mt-1 min-h-12 font-semibold text-emerald underline">

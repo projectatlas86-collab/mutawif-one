@@ -612,4 +612,21 @@ export const en: Translation = {
     itineraryCount_one: '{{count}} itinerary item',
     itineraryCount_other: '{{count}} itinerary items',
   },
+  push: {
+    title: 'SOS notifications',
+    turnOn: 'Turn on SOS notifications',
+    turnOff: 'Turn off notifications on this phone',
+    state: {
+      off: 'Get SOS alerts from your family even when the app is closed.',
+      on: 'On for this phone. You will get SOS alerts from your family even when the app is closed.',
+      denied: 'Notifications are blocked for this app. Allow them in phone settings: Settings → Apps → Chrome (or Mutawif One) → Notifications.',
+      unsupported: 'This phone or browser does not support notifications. SOS alerts still show when the app is open.',
+      'ios-install': 'On iPhone, first add the app to the Home Screen (Share → Add to Home Screen, iOS 16.4 or later), then open it from the icon to turn on notifications.',
+    },
+    failed: 'Could not turn on notifications. Check the internet and try again.',
+    privacy: "Only this phone's notification address is saved to your account. It is used for family SOS alerts only.",
+    sentTo_one: 'Notification sent to {{count}} family phone.',
+    sentTo_other: 'Notification sent to {{count}} family phones.',
+    noneSent: 'No family phone has notifications turned on; they will see the alert when they open the app.',
+  },
 }

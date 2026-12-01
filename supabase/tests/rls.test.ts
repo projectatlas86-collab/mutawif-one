@@ -8,7 +8,7 @@ import { PGlite } from '@electric-sql/pglite'
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
 import { readFileSync } from 'node:fs'
 
-const migrations = ['20261201000000_family_journeys.sql', '20261201010000_grants.sql', '20261201020000_location_and_sos.sql', '20261201030000_admin.sql'].map((f) =>
+const migrations = ['20261201000000_family_journeys.sql', '20261201010000_grants.sql', '20261201020000_location_and_sos.sql', '20261201030000_admin.sql', '20261201040000_push.sql'].map((f) =>
   readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'),
 )
 
@@ -29,7 +29,8 @@ const SUPABASE_STUB = `
     $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
   create role anon nologin;
   create role authenticated nologin;
-  grant usage on schema public, auth, extensions to anon, authenticated;
+  create role service_role nologin;
+  grant usage on schema public, auth, extensions to anon, authenticated, service_role;
   grant execute on all functions in schema auth to anon, authenticated;
   -- Like newer Supabase projects: NO automatic table grants; the migrations must grant explicitly.
 `
@@ -400,5 +401,65 @@ describe('admin (Sprint 8)', () => {
     await expect(as(BOB, 'select public.admin_health()', [], 'aal2')).rejects.toThrow(/not allowed/)
     const h = await admin<{ h: { journeys: number } }>('select public.admin_health() as h')
     expect(h[0].h).toHaveProperty('journeys')
+  })
+})
+
+describe('push notifications for SOS (Sprint 9)', () => {
+  const EP = (n: string) => `https://push.example.test/${n}`
+  const save = (u: string | null, ep: string) => as(u, `select public.save_push_subscription($1, 'key-p256dh', 'key-auth')`, [ep])
+  const send = (u: string, j: string) =>
+    as<{ id: string }>(u, `select public.send_sos($1, 'medical', null, null, null, null) as id`, [j]).then((r) => r[0].id)
+  const claim = (u: string, id: string) => as<{ ok: boolean }>(u, 'select public.claim_sos_push($1) as ok', [id]).then((r) => r[0].ok)
+  const service = <T = Record<string, unknown>>(sql: string, params: unknown[] = []) =>
+    db.transaction(async (tx) => {
+      await tx.exec('set local role service_role')
+      return (await tx.query<T>(sql, params)).rows
+    })
+
+  it('a signed-in phone can save its push address; guests cannot; nobody can read the table', async () => {
+    await save(BOB, EP('bob'))
+    await expect(save(null, EP('anon'))).rejects.toThrow()
+    await expect(as(BOB, 'select * from public.push_subscriptions')).rejects.toThrow()
+    await expect(as(BOB, `insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values ($1, $2, 'a', 'b')`, [BOB, EP('x')])).rejects.toThrow()
+  })
+
+  it('only the sender can claim an alert, only once; targets are the other members only', async () => {
+    const j = await createJourney(ALICE)
+    await accept(BOB, await invite(ALICE, j))
+    await save(ALICE, EP('alice-phone'))
+    await save(BOB, EP('bob-phone'))
+    await save(CARA, EP('cara-phone'))
+    const id = await send(BOB, j)
+    expect(await claim(ALICE, id)).toBe(false)
+    expect(await claim(BOB, id)).toBe(true)
+    expect(await claim(BOB, id)).toBe(false)
+    const targets = await service<{ endpoint: string; category: string }>('select * from public.sos_push_targets($1)', [id])
+    expect(targets.map((t) => t.endpoint)).toEqual([EP('alice-phone')])
+    expect(targets[0].category).toBe('medical')
+  })
+
+  it('app users cannot list push targets or delete other phones', async () => {
+    const j = await createJourney(ALICE)
+    await accept(BOB, await invite(ALICE, j))
+    await save(ALICE, EP('alice-phone'))
+    const id = await send(BOB, j)
+    await claim(BOB, id)
+    await expect(as(BOB, 'select * from public.sos_push_targets($1)', [id])).rejects.toThrow()
+    await expect(as(BOB, 'select public.forget_push_endpoints($1)', [[EP('alice-phone')]])).rejects.toThrow()
+    await as(BOB, 'select public.delete_push_subscription($1)', [EP('alice-phone')])
+    expect(await service('select * from public.sos_push_targets($1)', [id])).toHaveLength(1)
+  })
+
+  it('turning off removes the address; dead addresses can be forgotten by the server', async () => {
+    await save(ALICE, EP('a1'))
+    await save(ALICE, EP('a2'))
+    await as(ALICE, 'select public.delete_push_subscription($1)', [EP('a1')])
+    await service('select public.forget_push_endpoints($1)', [[EP('a2')]])
+    expect((await db.query<{ n: number }>('select count(*)::int as n from public.push_subscriptions')).rows[0].n).toBe(0)
+  })
+
+  it('keeps at most 10 phones per person', async () => {
+    for (let i = 0; i < 12; i++) await save(ALICE, EP('p' + i))
+    expect((await db.query<{ n: number }>('select count(*)::int as n from public.push_subscriptions')).rows[0].n).toBe(10)
   })
 })
