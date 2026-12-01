@@ -103,7 +103,7 @@ export async function runSync(): Promise<SyncSummary> {
           })
           if (unchanged) await db.table(table).update(recordId, { syncStatus: 'failed' })
         } else {
-          for (const g of group) await db.outbox.update(g.seq!, { attempts: g.attempts + 1, lastError: result.status })
+          for (const g of group) await db.outbox.update(g.seq!, { attempts: g.attempts + 1, lastError: 'message' in result && result.message ? String(result.message).slice(0, 200) : result.status })
           if (unchanged) await db.table(table).update(recordId, { syncStatus: 'failed' })
         }
       })

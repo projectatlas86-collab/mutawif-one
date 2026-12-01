@@ -40,7 +40,7 @@ describe('sync queue', () => {
     setSyncTransport({ push: async () => ({ status: 'error', message: 'network' }) })
     expect(await runSync()).toMatchObject({ failed: 1 })
     expect(await db.flights.get(f.id)).toMatchObject({ flightNo: 'MH1', syncStatus: 'failed' })
-    expect((await db.outbox.toArray())[0]).toMatchObject({ attempts: 1, lastError: 'error' })
+    expect((await db.outbox.toArray())[0]).toMatchObject({ attempts: 1, lastError: 'network' }) // the server's message is kept so the user can see it
 
     setSyncTransport({ push: async () => ({ status: 'ok' }) })
     expect(await runSync()).toMatchObject({ pushed: 1 })

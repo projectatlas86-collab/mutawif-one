@@ -34,10 +34,19 @@ function SignedIn({ email, link }: { email: string; link: string }) {
   const pending = useLiveQuery(() => db.outbox.count(), [])
   const conflicts = useLiveQuery(() => db.conflicts.count(), [])
   const [syncing, setSyncing] = useState(false)
+  const [result, setResult] = useState<string>()
+  // The most recent error a queued change got from the server (shown so problems are visible, not silent).
+  const lastError = useLiveQuery(async () => (await db.outbox.filter((o) => Boolean(o.lastError)).last())?.lastError, [])
 
   const syncNow = async () => {
     setSyncing(true)
-    await runSync().catch(() => {})
+    setResult(undefined)
+    try {
+      const s = await runSync()
+      setResult(s.skipped ? t(`account.syncSkipped.${s.skipped}`) : t('account.syncResult', { pushed: s.pushed, failed: s.failed, conflicts: s.conflicts }))
+    } catch (e) {
+      setResult(e instanceof Error ? e.message : String(e))
+    }
     setSyncing(false)
   }
 
@@ -85,6 +94,12 @@ function SignedIn({ email, link }: { email: string; link: string }) {
         >
           {syncing ? t('account.syncing') : t('account.syncNow')}
         </button>
+        {result && (
+          <p role="status" className="mt-2 text-sm font-medium">
+            {result}
+          </p>
+        )}
+        {!!pending && lastError && <p className="mt-1 text-sm break-all text-danger">{t('account.lastError', { error: lastError })}</p>}
         <p className="mt-2 text-sm text-muted">{t('account.offlineNote')}</p>
       </section>
 
