@@ -5,6 +5,7 @@ import { setLanguage, type Language } from '../../i18n'
 import { updatePrefs, usePrefs, type FontScale } from '../../shared/storage/prefs'
 import { usePendingChanges } from '../../data/hooks'
 import { requestPersistentStorage } from '../../data/storageStatus'
+import { useCloud } from '../../data/cloud/cloudContext'
 
 const SCALES: { value: FontScale; key: string }[] = [
   { value: 1, key: 'normal' },
@@ -16,6 +17,7 @@ export function ProfileScreen() {
   const { t, i18n } = useTranslation()
   const prefs = usePrefs()
   const pending = usePendingChanges()
+  const { session } = useCloud()
   const [persisted, setPersisted] = useState<boolean>()
   useEffect(() => {
     void requestPersistentStorage().then(setPersisted)
@@ -27,7 +29,17 @@ export function ProfileScreen() {
 
       <section className="rounded-card border border-line bg-soft-white p-5">
         <h2 className="text-lg font-semibold">{t('profile.account.title')}</h2>
-        <p className="mt-2">{t('profile.account.guest')}</p>
+        <p className="mt-2">
+          {session ? (
+            <>
+              {t('account.signedInAs')} <strong className="break-all">{session.user.email}</strong>
+            </>
+          ) : session === null ? (
+            t('profile.account.guest')
+          ) : (
+            '…'
+          )}
+        </p>
         <Link
           to="/account"
           className="mt-3 inline-flex min-h-12 items-center rounded-button border-2 border-emerald px-5 font-semibold text-emerald"

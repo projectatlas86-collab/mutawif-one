@@ -43,6 +43,23 @@ export async function linkAccount(sb: SupabaseClient, userId: string): Promise<L
     await ensureProfile(sb, userId)
     const journey = await ensureLocalJourney()
     let journeyId = prefs.cloudJourneyId
+    if (journeyId) {
+      // Joined a family journey somewhere else since this phone was linked? Follow the newest one.
+      const latest = await sb
+        .from('journey_members')
+        .select('journey_id, joined_at')
+        .eq('user_id', userId)
+        .order('joined_at', { ascending: false })
+        .limit(1)
+      const newest = latest.data?.[0]?.journey_id as string | undefined
+      if (!latest.error && newest && newest !== journeyId) {
+        await db.outbox.clear() // unsent changes stay on the phone and are queued again below
+        await adoptExistingJourney()
+        resetPullMarker()
+        journeyId = newest
+        updatePrefs({ cloudJourneyId: journeyId })
+      }
+    }
     if (!journeyId) {
       // Reconnect to the journey this account most recently joined (own or family), if any.
       const existing = await sb
