@@ -21,13 +21,13 @@ export function AppLayout() {
       <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-line bg-ivory/95 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 backdrop-blur">
         <img src="/icon.svg" alt="" className="hidden h-10 w-10 rounded-xl min-[420px]:block" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-lg font-bold leading-tight">{t('appName')}</p>
-          <p className="hidden truncate text-sm text-muted sm:block">{t('tagline')}</p>
+          <p className="truncate text-[min(1.125rem,19px)] font-bold leading-tight">{t('appName')}</p>
+          <p className="hidden truncate text-[min(0.875rem,15px)] text-muted sm:block">{t('tagline')}</p>
         </div>
         <LanguageToggle />
         <NavLink
           to="/emergency"
-          className="flex min-h-12 items-center gap-1 rounded-button bg-danger px-4 font-semibold text-soft-white"
+          className="flex min-h-12 shrink-0 items-center gap-1 rounded-button bg-danger px-4 text-[min(1rem,17px)] font-semibold text-soft-white"
         >
           <span aria-hidden="true">!</span>
           {t('emergency')}
@@ -53,7 +53,7 @@ export function AppLayout() {
                 to={tab.to}
                 end={tab.to === '/'}
                 className={({ isActive }) =>
-                  `flex min-h-16 flex-col items-center justify-center gap-1 text-sm font-medium ${
+                  `flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-[min(0.875rem,14px)] leading-tight font-medium ${
                     isActive ? 'text-emerald' : 'text-muted'
                   }`
                 }
@@ -61,11 +61,11 @@ export function AppLayout() {
                 {({ isActive }) => (
                   <>
                     <span
-                      className={`flex h-8 w-14 items-center justify-center rounded-button ${isActive ? 'bg-emerald/10' : ''}`}
+                      className={`flex h-[min(2rem,32px)] w-[min(3.5rem,56px)] items-center justify-center rounded-button ${isActive ? 'bg-emerald/10' : ''}`}
                     >
                       <NavIcon name={tab.key} />
                     </span>
-                    {t(`nav.${tab.key}`)}
+                    <span className="w-full truncate text-center">{t(`nav.${tab.key}`)}</span>
                   </>
                 )}
               </NavLink>

@@ -10,7 +10,7 @@ export function LanguageToggle() {
       type="button"
       onClick={() => setLanguage(next)}
       aria-label={t('language.label')}
-      className="min-h-12 rounded-button border-2 border-emerald px-3 text-sm font-semibold text-emerald"
+      className="min-h-12 shrink-0 rounded-button border-2 border-emerald px-3 text-[min(0.875rem,15px)] font-semibold text-emerald"
     >
       {next === 'en' ? 'EN' : 'BM'}
     </button>

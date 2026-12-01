@@ -1,18 +1,33 @@
-import { Route, Routes } from 'react-router'
+import { useEffect } from 'react'
+import { Navigate, Route, Routes } from 'react-router'
 import { AppLayout } from './AppLayout'
 import { PlaceholderScreen } from '../shared/components/PlaceholderScreen'
 import { EmergencyScreen } from '../features/emergency/EmergencyScreen'
+import { WelcomeScreen } from '../features/onboarding/WelcomeScreen'
+import { OnboardingScreen } from '../features/onboarding/OnboardingScreen'
+import { HomeScreen } from '../features/home/HomeScreen'
+import { ProfileScreen } from '../features/profile/ProfileScreen'
+import { usePrefs } from '../shared/storage/prefs'
 
-// Screens are placeholders in Sprint 1; each is built in the sprint named below.
 export default function App() {
+  const prefs = usePrefs()
+
+  // Apply the user's text size everywhere (base size scales all rem-based sizes).
+  useEffect(() => {
+    document.documentElement.style.setProperty('--font-scale', String(prefs.fontScale))
+  }, [prefs.fontScale])
+
   return (
     <Routes>
+      <Route path="welcome" element={<WelcomeScreen />} />
+      <Route path="onboarding" element={<OnboardingScreen />} />
       <Route element={<AppLayout />}>
-        <Route index element={<PlaceholderScreen titleKey="screens.home" sprint="Sprint 2–3" />} />
+        {/* First visit goes to Welcome; after that Home opens directly. */}
+        <Route index element={prefs.onboarded ? <HomeScreen /> : <Navigate to="/welcome" replace />} />
         <Route path="journey" element={<PlaceholderScreen titleKey="screens.journey" sprint="Sprint 3" />} />
         <Route path="guide" element={<PlaceholderScreen titleKey="screens.guide" sprint="Sprint 4" />} />
         <Route path="explore" element={<PlaceholderScreen titleKey="screens.explore" sprint="Sprint 5–7" />} />
-        <Route path="profile" element={<PlaceholderScreen titleKey="screens.profile" sprint="Sprint 2 & 6" />} />
+        <Route path="profile" element={<ProfileScreen />} />
         <Route path="emergency" element={<EmergencyScreen />} />
         <Route path="*" element={<PlaceholderScreen titleKey="screens.notFound" />} />
       </Route>

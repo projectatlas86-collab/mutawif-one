@@ -14,7 +14,7 @@ export function NavIcon({ name }: { name: NavIconName }) {
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className="h-6 w-6"
+      className="h-[min(1.5rem,24px)] w-[min(1.5rem,24px)]"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
