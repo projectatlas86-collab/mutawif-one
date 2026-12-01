@@ -8,7 +8,7 @@ import { PGlite } from '@electric-sql/pglite'
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
 import { readFileSync } from 'node:fs'
 
-const migrations = ['20261201000000_family_journeys.sql', '20261201010000_grants.sql', '20261201020000_location_and_sos.sql'].map((f) =>
+const migrations = ['20261201000000_family_journeys.sql', '20261201010000_grants.sql', '20261201020000_location_and_sos.sql', '20261201030000_admin.sql'].map((f) =>
   readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'),
 )
 
@@ -44,12 +44,12 @@ beforeEach(async () => {
 })
 
 /** Runs SQL as a signed-in user (or anonymous when user is null), like a request from the app. */
-async function as<T = Record<string, unknown>>(user: string | null, sql: string, params: unknown[] = []) {
+async function as<T = Record<string, unknown>>(user: string | null, sql: string, params: unknown[] = [], aal = 'aal1') {
   return db.transaction(async (tx) => {
     if (user) {
       await tx.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true)`, [
         user,
-        JSON.stringify({ sub: user, email: emails[user] }),
+        JSON.stringify({ sub: user, email: emails[user], aal }),
       ])
       await tx.exec('set local role authenticated')
     } else {
@@ -307,5 +307,98 @@ describe('family SOS alerts (Sprint 7)', () => {
     const j = await createJourney(ALICE)
     await expect(as(ALICE, `insert into public.sos_alerts (journey_id, user_id, category) values ($1, $2, 'other')`, [j, ALICE])).rejects.toThrow()
     await expect(as(null, 'select * from public.sos_alerts')).rejects.toThrow()
+  })
+})
+
+describe('admin (Sprint 8)', () => {
+  const admin = <T = Record<string, unknown>>(sql: string, params: unknown[] = []) => as<T>(ALICE, sql, params, 'aal2')
+  const draft = (status: string, review: object | null = null) => ({
+    packId: 'umrah-guide',
+    schemaVersion: 1,
+    version: 1,
+    publishedAt: '2026-12-01',
+    guide: [{ id: 'intro', title: { ms: 'A', en: 'A' }, body: { ms: ['x'], en: ['x'] }, sources: [{ title: 'S' }], status, review }],
+    doa: [],
+  })
+  beforeEach(async () => {
+    await db.query('insert into public.admin_users (user_id) values ($1)', [ALICE]) // done by the Owner in SQL
+  })
+
+  it('admin actions need the admin list AND 2-step sign-in', async () => {
+    expect((await as<{ s: string }>(ALICE, 'select public.admin_status() as s'))[0].s).toBe('needs-mfa')
+    expect((await admin<{ s: string }>('select public.admin_status() as s'))[0].s).toBe('ok')
+    expect((await as<{ s: string }>(BOB, 'select public.admin_status() as s', [], 'aal2'))[0].s).toBe('not-admin')
+    await expect(as(ALICE, `select public.save_content_draft('{}'::jsonb)`)).rejects.toThrow(/not allowed/)
+    await expect(as(BOB, `select public.save_content_draft('{}'::jsonb)`, [], 'aal2')).rejects.toThrow(/not allowed/)
+  })
+
+  it('nobody can add themselves as admin through the API', async () => {
+    await expect(as(BOB, 'insert into public.admin_users (user_id) values ($1)', [BOB], 'aal2')).rejects.toThrow()
+    expect((await as<{ s: string }>(BOB, 'select public.admin_status() as s', [], 'aal2'))[0].s).toBe('not-admin')
+  })
+
+  it('publish creates a new public version; guests can read it; drafts stay private', async () => {
+    await admin('select public.save_content_draft($1::jsonb)', [JSON.stringify(draft('draft'))])
+    const v = (await admin<{ v: number }>(`select public.publish_content('first') as v`))[0].v
+    expect(v).toBe(101)
+    const pub = await as<{ version: number; data: { version: number } }>(null, 'select version, data from public.content_versions')
+    expect(pub).toHaveLength(1)
+    expect(pub[0].data.version).toBe(101)
+    expect(await as(BOB, 'select * from public.content_draft')).toHaveLength(0)
+  })
+
+  it('approved content without a full review record cannot be published', async () => {
+    await admin('select public.save_content_draft($1::jsonb)', [JSON.stringify(draft('approved'))])
+    await expect(admin(`select public.publish_content('x')`)).rejects.toThrow(/without full review record/)
+    await admin('select public.save_content_draft($1::jsonb)', [
+      JSON.stringify(draft('approved', { reviewer: 'Ustaz A', reviewDate: '2026-12-01', approvedBy: 'Owner', approvalDate: '2026-12-02' })),
+    ])
+    expect((await admin<{ v: number }>(`select public.publish_content('ok') as v`))[0].v).toBe(101)
+  })
+
+  it('retracting a version hides it from everyone; the previous version is used again', async () => {
+    await admin('select public.save_content_draft($1::jsonb)', [JSON.stringify(draft('draft'))])
+    await admin(`select public.publish_content('v1')`)
+    await admin(`select public.publish_content('v2')`)
+    await admin(`select public.retract_content(102, 'mistake found')`)
+    const pub = await as<{ version: number }>(null, 'select version from public.content_versions order by version desc')
+    expect(pub.map((r) => r.version)).toEqual([101])
+  })
+
+  it('emergency directory: public sees only approved entries; only admin can edit', async () => {
+    const row = `insert into public.emergency_entries (category, city, name_ms, name_en, phone, source, verified_on, status)
+                 values ('emergency', 'saudi', $1, $1, '999', 'Sumber rasmi', '2026-12-01', $2)`
+    await admin(row, ['Ambulans', 'approved'])
+    await admin(row, ['Draf', 'draft'])
+    expect(await as(null, 'select id from public.emergency_entries')).toHaveLength(1)
+    expect(await as(BOB, 'select id from public.emergency_entries')).toHaveLength(1)
+    await expect(as(BOB, row, ['Palsu', 'approved'], 'aal2')).rejects.toThrow()
+    await expect(as(ALICE, row, ['Tanpa MFA', 'approved'])).rejects.toThrow()
+  })
+
+  it('feedback: guests and users can send; only admin reads; status changes are audited', async () => {
+    await as(null, `select public.submit_feedback('bug', 'Butang tak berfungsi', null, '0.9.0')`)
+    await as(BOB, `select public.submit_feedback('general', 'Terima kasih', 'bob@example.test', '0.9.0')`)
+    expect(await as(BOB, 'select id from public.feedback')).toHaveLength(0)
+    const rows = await admin<{ id: string }>('select id from public.feedback')
+    expect(rows).toHaveLength(2)
+    await admin(`update public.feedback set status = 'done' where id = $1`, [rows[0].id])
+    const audit = await admin<{ action: string }>('select action from public.audit_log order by id')
+    expect(audit.map((a) => a.action)).toContain('feedback.update')
+  })
+
+  it('audit log is admin-only and cannot be changed', async () => {
+    await admin(`select public.set_config_value('support_whatsapp', '+60123456789')`)
+    expect(await as(BOB, 'select * from public.audit_log', [], 'aal2')).toHaveLength(0)
+    await expect(admin('delete from public.audit_log')).rejects.toThrow()
+    await expect(admin(`update public.audit_log set action = 'x'`)).rejects.toThrow()
+    await expect(as(ALICE, `select public.write_audit('fake', null, null)`, [], 'aal2')).rejects.toThrow()
+    expect((await as<{ value: string }>(null, `select value from public.app_config where key = 'support_whatsapp'`))[0].value).toBe('+60123456789')
+  })
+
+  it('health numbers are admin-only', async () => {
+    await expect(as(BOB, 'select public.admin_health()', [], 'aal2')).rejects.toThrow(/not allowed/)
+    const h = await admin<{ h: { journeys: number } }>('select public.admin_health() as h')
+    expect(h[0].h).toHaveProperty('journeys')
   })
 })
