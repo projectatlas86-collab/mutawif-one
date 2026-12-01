@@ -32,7 +32,7 @@ const pending = (id: string, ms: string, en: string): GuideTopic => ({
 export const BUNDLED_PACK: ContentPack = {
   packId: 'umrah-guide',
   schemaVersion: 1,
-  version: 3,
+  version: 4,
   publishedAt: '2026-12-01',
   guide: [
     draft(
@@ -364,6 +364,22 @@ export const BUNDLED_PACK: ContentPack = {
         en: 'The intention is made in the heart at the miqat; saying these words helps.',
       },
       sources: src('14'),
+      status: 'draft',
+    },
+    {
+      id: 'niat-umrah-bersyarat',
+      title: { ms: 'Niat ihram umrah bersyarat', en: 'Conditional intention of Umrah ihram' },
+      arabic: 'نَوَيْتُ الْعُمْرَةَ وَأَحْرَمْتُ بِهَا لِلّٰهِ تَعَالَى، فَإِنْ حَبَسَنِي حَابِسٌ فَمَحِلِّي حَيْثُ حَبَسْتَنِي',
+      transliteration: "Nawaitul-'umrata wa aḥramtu bihā lillāhi ta'ālā, fa in ḥabasanī ḥābisun fa maḥillī ḥaithu ḥabastanī.",
+      translation: {
+        ms: 'Sahaja aku mengerjakan umrah dan aku berihram dengannya kerana Allah Taala. Sekiranya aku terhalang oleh sesuatu halangan sehingga tidak mampu meneruskan umrahku, maka tempat aku bertahallul ialah di tempat Engkau menahanku.',
+        en: 'I intend to perform Umrah and enter ihram for it for the sake of Allah the Most High. If I am prevented by an obstacle from completing my Umrah, then I end my ihram wherever You hold me back.',
+      },
+      context: {
+        ms: 'Sebagai ganti niat biasa, bagi yang bimbang tidak dapat menyempurnakan umrah (contoh sakit, atau wanita yang mungkin didatangi haid hingga tarikh pulang). Syarat mesti dibuat bersama niat di miqat; tidak boleh ditambah selepas niat. Contoh syarat khusus bagi wanita: "Jika aku didatangi haid dan ia berterusan hingga tarikh pulang, maka jadi halallah aku." Lihat Panduan → Niat bersyarat, dan rujuk ustaz atau mutawif sebelum berniat.',
+        en: 'Used instead of the plain intention by those who fear they may not complete Umrah (for example illness, or a woman whose period may continue until the return date). The condition must be made together with the intention at the miqat; it cannot be added afterwards. Example condition for women: "If my period comes and continues until my return date, I am released." See Guide → Conditional intention, and ask your ustaz or mutawif before making the intention.',
+      },
+      sources: [...src('19–25'), { title: 'Sahih Muslim', reference: 'no. 1207 (hadis Duba’ah binti az-Zubair)' }, { title: 'Sahih al-Bukhari', reference: 'no. 5089' }],
       status: 'draft',
     },
     {
