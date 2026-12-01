@@ -1,3 +1,4 @@
+import { Loading } from '../../shared/components/Loading'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { differences, keepMine, useConflicts, acceptTheirs } from '../../data/cloud/conflicts'
@@ -6,7 +7,7 @@ import { differences, keepMine, useConflicts, acceptTheirs } from '../../data/cl
 export function ConflictsScreen() {
   const { t } = useTranslation()
   const conflicts = useConflicts()
-  if (conflicts === undefined) return null
+  if (conflicts === undefined) return <Loading />
 
   return (
     <div className="flex flex-col gap-5">

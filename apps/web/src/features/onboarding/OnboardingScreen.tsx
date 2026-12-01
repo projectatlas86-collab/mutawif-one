@@ -1,3 +1,4 @@
+import { Loading } from '../../shared/components/Loading'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -13,7 +14,7 @@ const STEPS = 3
 /** Optional 3-step setup. Every step can be skipped; answers can be changed later. */
 export function OnboardingScreen() {
   const journey = useJourney()
-  if (journey === undefined) return null // loading from on-device storage (instant in practice)
+  if (journey === undefined) return <Loading />
   return <OnboardingForm saved={journey} />
 }
 

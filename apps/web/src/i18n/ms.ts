@@ -628,6 +628,11 @@ export const ms = {
     sentTo_other: 'Notifikasi dihantar ke {{count}} telefon ahli keluarga.',
     noneSent: 'Tiada telefon ahli keluarga yang menghidupkan notifikasi; mereka akan nampak amaran bila membuka aplikasi.',
   },
+  loading: {
+    text: 'Memuatkan…',
+    slow: 'Masih memuatkan data dalam telefon. Tekan Muat semula. Jika masih begini, tutup semua tetingkap aplikasi dan Chrome, kemudian buka semula.',
+    reload: 'Muat semula',
+  },
 }
 
 export type Translation = typeof ms

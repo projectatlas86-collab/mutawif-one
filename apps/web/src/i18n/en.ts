@@ -629,4 +629,9 @@ export const en: Translation = {
     sentTo_other: 'Notification sent to {{count}} family phones.',
     noneSent: 'No family phone has notifications turned on; they will see the alert when they open the app.',
   },
+  loading: {
+    text: 'Loading…',
+    slow: 'Still loading the data on this phone. Tap Reload. If it stays like this, close all app and Chrome windows, then open again.',
+    reload: 'Reload',
+  },
 }

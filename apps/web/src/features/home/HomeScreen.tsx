@@ -1,3 +1,4 @@
+import { Loading } from '../../shared/components/Loading'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -19,7 +20,7 @@ export function HomeScreen() {
   const done = checklist?.filter((c) => c.done).length ?? 0
   const total = checklist?.length ?? 0
   const pct = total ? Math.round((done / total) * 100) : 0
-  if (journey === undefined) return null
+  if (journey === undefined) return <Loading />
   const today = todayLabel(i18n.language)
 
   return (

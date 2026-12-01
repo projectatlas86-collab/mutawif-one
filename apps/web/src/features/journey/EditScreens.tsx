@@ -1,3 +1,4 @@
+import { Loading } from '../../shared/components/Loading'
 import { useNavigate, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { RecordForm } from '../../shared/components/RecordForm'
@@ -17,7 +18,7 @@ function toValues(obj: object | undefined, defaults: Values = {}): Values {
 export function JourneyDetailsEdit() {
   const navigate = useNavigate()
   const journey = useJourney()
-  if (journey === undefined) return null
+  if (journey === undefined) return <Loading />
   return (
     <RecordForm
       titleKey="journey.details.edit"
@@ -49,7 +50,7 @@ export function RecordEdit({ kind }: { kind: Kind }) {
     () => (isNew ? Promise.resolve(null) : db.table(kind).get(id).then((r) => r ?? null)),
     [kind, id],
   ) as Flight | Hotel | ItineraryItem | null | undefined
-  if (existing === undefined) return null
+  if (existing === undefined) return <Loading />
   const c = config[kind]
   const back = () => navigate('/journey')
 

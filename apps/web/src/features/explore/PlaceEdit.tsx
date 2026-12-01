@@ -1,3 +1,4 @@
+import { Loading } from '../../shared/components/Loading'
 import { useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -15,7 +16,7 @@ export function PlaceEdit() {
     async (): Promise<SavedPlace | null> => (isNew ? null : ((await db.places.get(id)) ?? null)),
     [id],
   )
-  if (existing === undefined) return null
+  if (existing === undefined) return <Loading />
   return <PlaceForm key={id} existing={existing} />
 }
 

@@ -1,3 +1,4 @@
+import { Loading } from '../../shared/components/Loading'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -11,7 +12,7 @@ export function ChecklistScreen() {
   const { t } = useTranslation()
   const items = useChecklist()
   const [category, setCategory] = useState<ChecklistCategory>('documents')
-  if (items === undefined) return null
+  if (items === undefined) return <Loading />
 
   const inCat = items.filter((i) => i.category === category)
   const done = items.filter((i) => i.done).length

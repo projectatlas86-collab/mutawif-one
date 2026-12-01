@@ -1,3 +1,4 @@
+import { Loading } from '../../shared/components/Loading'
 import { useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -14,7 +15,7 @@ export function ContactEdit() {
     async (): Promise<EmergencyContact | null> => (isNew ? null : ((await db.contacts.get(id)) ?? null)),
     [id],
   )
-  if (existing === undefined) return null
+  if (existing === undefined) return <Loading />
   return <ContactForm key={id} existing={existing} />
 }
 
