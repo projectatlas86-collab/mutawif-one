@@ -13,7 +13,10 @@
     "preview": "npm run preview -w @mutawif/web",
     "test": "npm run test -w @mutawif/web",
     "lint": "npm run lint -w @mutawif/web",
-    "test:db": "vitest run --root supabase"
+    "test:db": "vitest run --root supabase",
+    "dev:admin": "npm run dev -w @mutawif/admin",
+    "build:admin": "npm run build -w @mutawif/admin",
+    "lint:admin": "npm run lint -w @mutawif/admin"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",

@@ -1,0 +1,59 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-emerald: #0f6b4f;
+  --color-emerald-deep: #0b3d2e;
+  --color-ivory: #faf6ec;
+  --color-muted: #4a5a54;
+  --color-danger: #b3261e;
+  --color-line: #e4dccb;
+}
+
+:root {
+  color: var(--color-emerald-deep);
+  background: var(--color-ivory);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  line-height: 1.5;
+}
+body {
+  margin: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--color-emerald);
+  outline-offset: 2px;
+}
+.btn {
+  min-height: 2.75rem;
+  border-radius: 999px;
+  padding: 0 1.1rem;
+  font-weight: 600;
+}
+.btn-primary {
+  background: var(--color-emerald);
+  color: #fff;
+}
+.btn-outline {
+  border: 2px solid var(--color-emerald);
+  color: var(--color-emerald);
+}
+.btn-danger {
+  background: var(--color-danger);
+  color: #fff;
+}
+.input {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 2px solid var(--color-line);
+  border-radius: 0.75rem;
+  padding: 0.4rem 0.75rem;
+  background: #fff;
+}
+.card {
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  padding: 1.25rem;
+}
+label {
+  font-weight: 600;
+}
