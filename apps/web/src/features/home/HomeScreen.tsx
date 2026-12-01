@@ -102,7 +102,7 @@ export function HomeScreen() {
         <h2 id="quick-title" className="sr-only">
           {t('home.quick.title')}
         </h2>
-        <ul className="grid grid-cols-2 gap-3">
+        <ul className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-3">
           <Tile to="/guide" label={t('home.quick.guide')} icon={<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM8 7h7M8 11h7" />} />
           <Tile to="/guide/doa" label={t('home.quick.doa')} icon={<path d="M12 3c-3 4-3 8 0 12 3-4 3-8 0-12zM5 21h14" />} />
           <Tile to="/journey/checklist" label={t('home.quick.prepare')} icon={<path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" />} />
