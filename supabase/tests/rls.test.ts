@@ -8,7 +8,9 @@ import { PGlite } from '@electric-sql/pglite'
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
 import { readFileSync } from 'node:fs'
 
-const migration = readFileSync(new URL('../migrations/20261201000000_family_journeys.sql', import.meta.url), 'utf8')
+const migrations = ['20261201000000_family_journeys.sql', '20261201010000_grants.sql'].map((f) =>
+  readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'),
+)
 
 const ALICE = '00000000-0000-4000-8000-00000000000a'
 const BOB = '00000000-0000-4000-8000-00000000000b'
@@ -29,15 +31,13 @@ const SUPABASE_STUB = `
   create role authenticated nologin;
   grant usage on schema public, auth, extensions to anon, authenticated;
   grant execute on all functions in schema auth to anon, authenticated;
-  -- Supabase grants table privileges to these roles by default; RLS decides what they can see.
-  alter default privileges in schema public grant all on tables to anon, authenticated;
-  alter default privileges in schema public grant execute on functions to anon, authenticated;
+  -- Like newer Supabase projects: NO automatic table grants; the migrations must grant explicitly.
 `
 
 beforeEach(async () => {
   db = new PGlite({ extensions: { pgcrypto } })
   await db.exec(SUPABASE_STUB)
-  await db.exec(migration)
+  for (const m of migrations) await db.exec(m)
   for (const [id, email] of Object.entries(emails)) {
     await db.query('insert into auth.users (id, email) values ($1, $2)', [id, email])
   }
@@ -190,8 +190,8 @@ describe('no silent overwrite', () => {
     const j = await createJourney(ALICE)
     const rec = crypto.randomUUID()
     await push(ALICE, rec, j, { flightNo: 'MH150' }, 0)
-    await as(ALICE, 'delete from public.journey_records where id = $1', [rec])
-    await expect(as(ALICE, `update public.journey_records set data = '{}'::jsonb where id = $1`, [rec])).resolves.toBeDefined()
+    await expect(as(ALICE, 'delete from public.journey_records where id = $1', [rec])).rejects.toThrow(/permission denied/)
+    await expect(as(ALICE, `update public.journey_records set data = '{}'::jsonb where id = $1`, [rec])).rejects.toThrow(/permission denied/)
     const rows = await as<{ data: object }>(ALICE, 'select data from public.journey_records where id = $1', [rec])
     expect(rows).toHaveLength(1)
     expect(rows[0].data).toEqual({ flightNo: 'MH150' })
