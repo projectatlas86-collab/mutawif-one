@@ -1,0 +1,11 @@
+# Netlify (free plan) hosting for the app — a second free address alongside Cloudflare,
+# because some Wi-Fi networks block *.workers.dev. No secrets here.
+# Deploy from apps/web after building:  npx netlify-cli deploy --prod --dir dist
+[build]
+  publish = "dist"
+
+# Every page address opens the app (single-page app). Real files are served first.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
