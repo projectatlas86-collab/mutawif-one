@@ -12,6 +12,11 @@
     "build": "npm run build -w @mutawif/web",
     "preview": "npm run preview -w @mutawif/web",
     "test": "npm run test -w @mutawif/web",
-    "lint": "npm run lint -w @mutawif/web"
+    "lint": "npm run lint -w @mutawif/web",
+    "test:db": "vitest run --root supabase"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "vitest": "^5.1.2"
   }
 }
