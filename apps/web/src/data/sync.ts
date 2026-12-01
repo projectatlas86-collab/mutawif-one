@@ -2,17 +2,23 @@ import { db, type RecordMeta } from './db'
 
 /**
  * Sync engine (Master Instruction 8.6). Local data is always saved first; this pushes queued changes
- * to the cloud when a transport is configured (Supabase, Sprint 6). Until then it does nothing.
+ * to the cloud when a transport is configured (Supabase, Sprint 6) and pulls family changes back.
  *
  * - Retries on start-up, when the internet returns, and when the app is reopened (not relying on
  *   browser Background Sync, which iPhone does not support).
  * - Never deletes local data. A failed push keeps the change queued and marks it "failed".
- * - Conflicts (someone else changed the same record) are recorded, never silently overwritten.
+ * - Conflicts (someone else changed the same record) are stored for the user to decide, never
+ *   silently overwritten.
  */
-export type PushResult = { status: 'ok' } | { status: 'conflict'; remote: unknown } | { status: 'error'; message: string }
+export type PushResult =
+  | { status: 'ok'; serverVersion?: number }
+  | { status: 'conflict'; remote: unknown; serverVersion?: number }
+  | { status: 'error'; message: string }
 
 export interface SyncTransport {
   push(table: string, record: RecordMeta): Promise<PushResult>
+  /** Optional: bring down changes made by others. */
+  pull?(): Promise<void>
 }
 
 export type SyncSummary = { pushed: number; failed: number; conflicts: number; skipped?: 'no-transport' | 'offline' | 'busy' }
@@ -22,13 +28,24 @@ export type ConflictEntry = { table: string; recordId: string; remote: unknown; 
 let transport: SyncTransport | null = null
 let running = false
 const conflicts: ConflictEntry[] = []
+const listeners = new Set<() => void>()
 
 export function setSyncTransport(t: SyncTransport | null) {
   transport = t
 }
 
+export function hasSyncTransport() {
+  return transport !== null
+}
+
 export function getConflicts(): readonly ConflictEntry[] {
   return conflicts
+}
+
+/** Notified after every sync run (for "last synced" displays). */
+export function onSyncFinished(l: () => void) {
+  listeners.add(l)
+  return () => listeners.delete(l)
 }
 
 export async function runSync(): Promise<SyncSummary> {
@@ -37,6 +54,7 @@ export async function runSync(): Promise<SyncSummary> {
     return { pushed: 0, failed: 0, conflicts: 0, skipped: 'offline' }
   if (running) return { pushed: 0, failed: 0, conflicts: 0, skipped: 'busy' }
   running = true
+  const t = transport
   const summary: SyncSummary = { pushed: 0, failed: 0, conflicts: 0 }
   try {
     const entries = await db.outbox.orderBy('seq').toArray()
@@ -56,17 +74,33 @@ export async function runSync(): Promise<SyncSummary> {
       }
       let result: PushResult
       try {
-        result = await transport.push(table, record)
+        result = await t.push(table, record)
       } catch (e) {
         result = { status: 'error', message: e instanceof Error ? e.message : String(e) }
       }
-      await db.transaction('rw', db.table(table), db.outbox, async () => {
+      await db.transaction('rw', db.table(table), db.outbox, db.conflicts, async () => {
         const current = (await db.table(table).get(recordId)) as RecordMeta | undefined
         // If the user edited the record while it was being sent, leave it pending for the next run.
         const unchanged = current && current.version === record.version
         if (result.status === 'ok') {
           await db.outbox.bulkDelete(seqs)
-          if (unchanged) await db.table(table).update(recordId, { syncStatus: 'synced' })
+          const patch: Partial<RecordMeta> = {}
+          if (result.serverVersion !== undefined) patch.serverVersion = result.serverVersion
+          if (unchanged) patch.syncStatus = 'synced'
+          if (Object.keys(patch).length) await db.table(table).update(recordId, patch)
+        } else if (result.status === 'conflict') {
+          // Keep the local copy untouched; the user chooses later. Stop retrying this change.
+          await db.outbox.bulkDelete(seqs)
+          await db.conflicts.where('[table+recordId]').equals([table, recordId]).delete()
+          await db.conflicts.add({
+            table,
+            recordId,
+            local: { ...record },
+            server: (result.remote as Record<string, unknown>) ?? null,
+            serverVersion: result.serverVersion ?? 0,
+            detectedAt: new Date().toISOString(),
+          })
+          if (unchanged) await db.table(table).update(recordId, { syncStatus: 'failed' })
         } else {
           for (const g of group) await db.outbox.update(g.seq!, { attempts: g.attempts + 1, lastError: result.status })
           if (unchanged) await db.table(table).update(recordId, { syncStatus: 'failed' })
@@ -78,18 +112,33 @@ export async function runSync(): Promise<SyncSummary> {
         conflicts.push({ table, recordId, remote: result.remote, detectedAt: new Date().toISOString() })
       } else summary.failed++
     }
+    if (t.pull) await t.pull().catch(() => {})
   } finally {
     running = false
+    listeners.forEach((l) => l())
   }
   return summary
 }
 
-/** Starts automatic retries: on load, when back online, and when the app returns to the foreground. */
+let started = false
+let timer: ReturnType<typeof setInterval> | undefined
+
+/** Starts automatic retries: on load, when back online, when reopened, and every minute while open. */
 export function startAutoSync() {
   const trigger = () => void runSync().catch(() => {})
-  window.addEventListener('online', trigger)
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') trigger()
-  })
+  if (!started) {
+    started = true
+    window.addEventListener('online', trigger)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') trigger()
+    })
+    timer = setInterval(() => {
+      if (document.visibilityState === 'visible' && transport) trigger()
+    }, 60_000)
+  }
   trigger()
+}
+
+export function stopAutoSyncForTests() {
+  if (timer) clearInterval(timer)
 }

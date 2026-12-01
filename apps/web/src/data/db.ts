@@ -12,6 +12,7 @@ export type RecordMeta = {
   version: number // increases on every change; used for conflict detection later
   deleted: boolean // soft delete: kept until sync confirms
   syncStatus: SyncStatus
+  serverVersion?: number // version last confirmed by the cloud (undefined = never synced)
 }
 
 export type TravelType = 'agency' | 'diy' | 'unsure'
@@ -107,6 +108,17 @@ export type SosEvent = {
 
 export type SosCategory = 'lost' | 'medical' | 'assistance' | 'documents' | 'other'
 
+/** A change that could not be saved because someone else changed the same item (no silent overwrite). */
+export type SyncConflict = {
+  seq?: number
+  table: string
+  recordId: string
+  local: Record<string, unknown> | null
+  server: Record<string, unknown> | null
+  serverVersion: number
+  detectedAt: string
+}
+
 /** Changes waiting for cloud backup (sent once accounts exist in Sprint 6). */
 export type OutboxEntry = {
   seq?: number
@@ -135,6 +147,7 @@ export class MutawifDB extends Dexie {
   contacts!: EntityTable<EmergencyContact, 'id'>
   sosEvents!: EntityTable<SosEvent, 'id'>
   places!: EntityTable<SavedPlace, 'id'>
+  conflicts!: EntityTable<SyncConflict, 'seq'>
 
   constructor(name = 'mutawif-one') {
     super(name)
@@ -154,6 +167,8 @@ export class MutawifDB extends Dexie {
     })
     // v3: saved places.
     this.version(3).stores({ places: 'id' })
+    // v4: sync conflicts waiting for the user's choice.
+    this.version(4).stores({ conflicts: '++seq, [table+recordId]' })
   }
 }
 

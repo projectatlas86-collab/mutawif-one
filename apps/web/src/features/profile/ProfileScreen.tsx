@@ -28,7 +28,12 @@ export function ProfileScreen() {
       <section className="rounded-card border border-line bg-soft-white p-5">
         <h2 className="text-lg font-semibold">{t('profile.account.title')}</h2>
         <p className="mt-2">{t('profile.account.guest')}</p>
-        <p className="mt-1 text-sm text-muted">{t('profile.account.later')}</p>
+        <Link
+          to="/account"
+          className="mt-3 inline-flex min-h-12 items-center rounded-button border-2 border-emerald px-5 font-semibold text-emerald"
+        >
+          {t('account.title')}
+        </Link>
       </section>
 
       <fieldset className="rounded-card border border-line bg-soft-white p-5">

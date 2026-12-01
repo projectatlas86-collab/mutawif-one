@@ -21,6 +21,14 @@ export function JourneyScreen() {
       <h1 className="text-2xl font-bold">{t('screens.journey')}</h1>
 
       <Link
+        to="/journey/family"
+        className="flex min-h-14 items-center justify-between rounded-card border-2 border-emerald bg-soft-white px-5 font-semibold text-emerald"
+      >
+        {t('family.title')}
+        <span aria-hidden="true">→</span>
+      </Link>
+
+      <Link
         to="/journey/checklist"
         className="flex min-h-20 items-center justify-between rounded-card bg-emerald p-5 text-soft-white"
       >

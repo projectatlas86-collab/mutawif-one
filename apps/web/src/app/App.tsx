@@ -16,6 +16,11 @@ import { BackupScreen } from '../features/profile/BackupScreen'
 import { SummaryScreen } from '../features/profile/SummaryScreen'
 import { ExploreScreen } from '../features/explore/ExploreScreen'
 import { PlaceEdit } from '../features/explore/PlaceEdit'
+import { AccountScreen } from '../features/account/AccountScreen'
+import { ResetPasswordScreen } from '../features/account/ResetPasswordScreen'
+import { ConflictsScreen } from '../features/account/ConflictsScreen'
+import { FamilyScreen } from '../features/family/FamilyScreen'
+import { JoinScreen } from '../features/family/JoinScreen'
 import { JourneyScreen } from '../features/journey/JourneyScreen'
 import { ChecklistScreen } from '../features/journey/ChecklistScreen'
 import { JourneyDetailsEdit, RecordEdit } from '../features/journey/EditScreens'
@@ -51,6 +56,11 @@ export default function App() {
         <Route path="emergency/contacts/:id" element={<ContactEdit />} />
         <Route path="profile/backup" element={<BackupScreen />} />
         <Route path="profile/summary" element={<SummaryScreen />} />
+        <Route path="account" element={<AccountScreen />} />
+        <Route path="account/conflicts" element={<ConflictsScreen />} />
+        <Route path="reset-password" element={<ResetPasswordScreen />} />
+        <Route path="journey/family" element={<FamilyScreen />} />
+        <Route path="join" element={<JoinScreen />} />
         <Route path="*" element={<PlaceholderScreen titleKey="screens.notFound" />} />
       </Route>
     </Routes>

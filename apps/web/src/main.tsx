@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router'
 import './index.css'
 import './i18n'
 import App from './app/App.tsx'
+import { CloudProvider } from './data/cloud/CloudProvider'
 import { initData } from './data/migrate'
 import { requestPersistentStorage } from './data/storageStatus'
 import { startAutoSync } from './data/sync'
@@ -17,7 +18,9 @@ startAutoSync()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <CloudProvider>
+        <App />
+      </CloudProvider>
     </BrowserRouter>
   </StrictMode>,
 )

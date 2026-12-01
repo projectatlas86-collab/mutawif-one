@@ -16,6 +16,8 @@ export type Prefs = {
   party?: TravelParty
   fontScale: FontScale
   displayName?: string // optional, used only in SOS messages the user sends
+  cloudUserId?: string // account this phone's data is linked to
+  cloudJourneyId?: string // cloud journey the local journey syncs with
 }
 
 const KEY = 'mutawif.prefs'
@@ -43,6 +45,9 @@ function sanitize(p: Prefs): Prefs {
   if (p.party && ['alone', 'couple', 'family', 'group'].includes(p.party)) out.party = p.party
   if (p.departureDate && /^\d{4}-\d{2}-\d{2}$/.test(p.departureDate)) out.departureDate = p.departureDate
   if (typeof p.displayName === 'string' && p.displayName.trim()) out.displayName = p.displayName.trim().slice(0, 60)
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+  if (p.cloudUserId && uuid.test(p.cloudUserId)) out.cloudUserId = p.cloudUserId
+  if (p.cloudJourneyId && uuid.test(p.cloudJourneyId)) out.cloudJourneyId = p.cloudJourneyId
   return out
 }
 
