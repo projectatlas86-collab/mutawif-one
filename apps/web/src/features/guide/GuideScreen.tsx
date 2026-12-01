@@ -29,12 +29,12 @@ export function GuideScreen() {
           <li key={g.id}>
             <Link
               to={`/guide/${g.id}`}
-              className="flex min-h-16 items-center gap-3 rounded-card border border-line bg-soft-white px-4 py-3"
+              className="flex min-h-16 flex-wrap items-center gap-3 rounded-card border border-line bg-soft-white px-4 py-3"
             >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-button bg-emerald/10 font-bold text-emerald">
                 {i + 1}
               </span>
-              <span className="flex-1 font-semibold">{g.title[lang]}</span>
+              <span className="min-w-0 flex-1 font-semibold">{g.title[lang]}</span>
               <StatusBadge status={g.status} />
             </Link>
           </li>

@@ -123,7 +123,7 @@ export function JourneyScreen() {
 function Section({ title, action, children }: { title: string; action: { to: string; label: string }; children: ReactNode }) {
   return (
     <section className="rounded-card border border-line bg-soft-white p-5">
-      <div className="mb-3 flex items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">{title}</h2>
         <Link
           to={action.to}
