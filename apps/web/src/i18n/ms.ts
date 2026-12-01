@@ -93,6 +93,7 @@ export const ms = {
     },
     install: {
       title: 'Pasang aplikasi pada telefon',
+      now: 'Pasang sekarang',
       ios: 'Di Safari, tekan butang Kongsi (petak dengan anak panah), kemudian "Tambah ke Skrin Utama".',
       android: 'Di Chrome, tekan ⋮ kemudian "Pasang aplikasi" atau "Tambah ke skrin utama".',
       why: 'Aplikasi yang dipasang lebih mudah dibuka dan menyimpan data dengan lebih baik.',

@@ -95,6 +95,7 @@ export const en: Translation = {
     },
     install: {
       title: 'Install the app on your phone',
+      now: 'Install now',
       ios: 'In Safari, tap the Share button (square with an arrow), then "Add to Home Screen".',
       android: 'In Chrome, tap ⋮ then "Install app" or "Add to Home screen".',
       why: 'An installed app is easier to open and keeps your data more reliably.',

@@ -9,6 +9,7 @@ import { initData } from './data/migrate'
 import { requestPersistentStorage } from './data/storageStatus'
 import { startAutoSync } from './data/sync'
 import { startContentSync } from './content/remote'
+import { startInstallListener } from './shared/install'
 
 // Prepare on-device data (and move older setup answers) before first use; ask the browser to keep it.
 void initData()
@@ -17,6 +18,8 @@ void requestPersistentStorage()
 startAutoSync()
 // Download Owner-published guide content, emergency directory and settings when online.
 startContentSync()
+// Keep the browser's install offer so Home can show an "Install now" button.
+startInstallListener()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
