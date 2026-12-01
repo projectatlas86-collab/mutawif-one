@@ -345,6 +345,10 @@ export const ms = {
   },
   directory: {
     title: 'Direktori kecemasan',
+    sourceLine: 'Sumber: {{source}} · disahkan {{date}}',
+    savedOffline: 'Disimpan dalam telefon untuk kegunaan tanpa internet ({{date}}).',
+    city: { saudi: 'Seluruh Arab Saudi', makkah: 'Makkah', madinah: 'Madinah', jeddah: 'Jeddah', malaysia: 'Malaysia', other: 'Lain-lain' },
+    cat: { emergency: 'Kecemasan', hospital: 'Hospital', clinic: 'Klinik', embassy: 'Kedutaan / konsulat', police: 'Polis', other: 'Lain-lain' },
     pending:
       'Nombor kecemasan, hospital dan maklumat kedutaan Malaysia sedang dikumpul dan akan dipaparkan selepas disahkan (dengan sumber dan tarikh pengesahan).',
   },
@@ -559,6 +563,25 @@ export const ms = {
     seen: 'Saya sudah lihat',
     mine: 'Anda menghantar SOS kepada keluarga ({{count}} minit lalu).',
     safe: 'Saya selamat sekarang',
+  },
+  feedback: {
+    title: 'Maklum balas',
+    intro: 'Laporkan masalah, maklumat yang salah atau cadangan. Maklum balas anda dibaca oleh pemilik app.',
+    category: 'Jenis',
+    cat: { bug: 'Masalah / ralat', feature: 'Cadangan ciri', incorrect: 'Maklumat salah', general: 'Umum' },
+    message: 'Mesej',
+    contact: 'E-mel atau nombor telefon (pilihan)',
+    contactHint: 'Isi hanya jika anda mahu kami menghubungi anda semula.',
+    send: 'Hantar maklum balas',
+    privacy: 'Hanya apa yang anda taip dihantar. Tiada lokasi, perjalanan atau data lain diambil secara automatik.',
+    state: {
+      sent: 'Terima kasih! Maklum balas anda telah dihantar.',
+      failed: 'Gagal dihantar. Cuba lagi sebentar.',
+      offline: 'Tiada internet. Cuba lagi bila ada sambungan.',
+      short: 'Sila tulis mesej yang lebih panjang.',
+    },
+    whatsapp: 'Hubungi sokongan melalui WhatsApp',
+    waText: 'Assalamualaikum, saya perlukan bantuan dengan Mutawif One.',
   },
 }
 

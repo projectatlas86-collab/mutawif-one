@@ -8,12 +8,15 @@ import { CloudProvider } from './data/cloud/CloudProvider'
 import { initData } from './data/migrate'
 import { requestPersistentStorage } from './data/storageStatus'
 import { startAutoSync } from './data/sync'
+import { startContentSync } from './content/remote'
 
 // Prepare on-device data (and move older setup answers) before first use; ask the browser to keep it.
 void initData()
 void requestPersistentStorage()
 // Retries queued changes on start, reconnect and app resume (no-op until accounts exist).
 startAutoSync()
+// Download Owner-published guide content, emergency directory and settings when online.
+startContentSync()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

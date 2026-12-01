@@ -347,6 +347,10 @@ export const en: Translation = {
   },
   directory: {
     title: 'Emergency directory',
+    sourceLine: 'Source: {{source}} · verified {{date}}',
+    savedOffline: 'Saved on this phone for use without internet ({{date}}).',
+    city: { saudi: 'All of Saudi Arabia', makkah: 'Makkah', madinah: 'Madinah', jeddah: 'Jeddah', malaysia: 'Malaysia', other: 'Other' },
+    cat: { emergency: 'Emergency', hospital: 'Hospital', clinic: 'Clinic', embassy: 'Embassy / consulate', police: 'Police', other: 'Other' },
     pending:
       'Emergency numbers, hospitals and Malaysian embassy information are being collected and will be shown after verification (with source and verification date).',
   },
@@ -561,5 +565,24 @@ export const en: Translation = {
     seen: 'I have seen it',
     mine: 'You sent an SOS to your family ({{count}} minutes ago).',
     safe: 'I am safe now',
+  },
+  feedback: {
+    title: 'Feedback',
+    intro: 'Report a problem, wrong information or a suggestion. Your feedback is read by the app owner.',
+    category: 'Type',
+    cat: { bug: 'Problem / error', feature: 'Feature idea', incorrect: 'Incorrect information', general: 'General' },
+    message: 'Message',
+    contact: 'Email or phone number (optional)',
+    contactHint: 'Only fill this in if you want us to contact you back.',
+    send: 'Send feedback',
+    privacy: 'Only what you type is sent. No location, journey or other data is collected automatically.',
+    state: {
+      sent: 'Thank you! Your feedback has been sent.',
+      failed: 'Could not send. Please try again shortly.',
+      offline: 'No internet. Try again when connected.',
+      short: 'Please write a longer message.',
+    },
+    whatsapp: 'Contact support on WhatsApp',
+    waText: 'Assalamualaikum, I need help with Mutawif One.',
   },
 }

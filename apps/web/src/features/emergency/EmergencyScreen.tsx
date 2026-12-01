@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useContacts } from '../../data/hooks'
 import { HoldButton } from './HoldButton'
+import { EmergencyDirectory } from './EmergencyDirectory'
 import { SosFlow } from './SosFlow'
 import { telLink, toInternational, whatsappLink } from './phone'
 
@@ -114,10 +115,7 @@ export function EmergencyScreen() {
         )}
       </section>
 
-      <section className="rounded-card border border-line bg-soft-white p-5">
-        <h2 className="text-lg font-semibold">{t('directory.title')}</h2>
-        <p className="mt-2">{t('directory.pending')}</p>
-      </section>
+      <EmergencyDirectory />
     </div>
   )
 }
