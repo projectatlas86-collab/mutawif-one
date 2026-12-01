@@ -1,0 +1,11 @@
+// Cloudflare Workers (free plan) static-assets config for the STAGING site.
+// Deploys replace the existing "rough-wind-24b4" app, so the link stays the same.
+// No secrets here. Production deploys need the Owner's explicit approval.
+{
+  "name": "rough-wind-24b4",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
